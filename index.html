@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#176b43">
+  <title>Milkdelivery | Fresh milk every morning</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="#"><span class="brand-mark">🥛</span><span><b>Milkdelivery</b><small>Fresh milk. Every morning.</small></span></a>
+  <button class="menu-button" id="menuButton" aria-label="Open menu">☰</button>
+  <nav id="nav"><a href="#shop">Shop</a><a href="#how">How it works</a><a href="#wallet">Wallet</a><a href="#account">My account</a></nav>
+</header>
+<main>
+  <section class="hero">
+    <div>
+      <span class="eyebrow">MORNING MILK DELIVERY · TENALI</span>
+      <h1>Your daily milk,<br><em>delivered fresh.</em></h1>
+      <p>Order Sangam Milk 500 ml packets for convenient morning delivery within our service area.</p>
+      <a class="primary-link" href="#shop">Choose your milk <span>→</span></a>
+      <p class="small-note">Delivery availability is subject to address verification within 5 km of our selected centre.</p>
+    </div>
+    <div class="hero-art" aria-label="Milk bottle illustration">
+      <div class="sun"></div><div class="milk-carton"><div class="carton-cap"></div><div class="carton-label">SANGAM<br><strong>MILK</strong><small>FRESH EVERY DAY</small></div></div>
+      <span class="floating-leaf">✦</span>
+    </div>
+  </section>
+
+  <section class="section" id="shop">
+    <div class="section-heading"><div><span class="eyebrow">OUR PRODUCTS</span><h2>Choose your Sangam Milk</h2></div><span class="pill">500 ml only</span></div>
+    <div class="product-grid">
+      <article class="product-card">
+        <div class="packet packet-blue"><span>SANGAM</span><b>TONED<br>MILK</b><small>500 ml</small></div>
+        <div class="product-info"><span class="product-tag blue-tag">BLUE PACKET</span><h3>Toned Milk</h3><p>500 ml packet</p><div class="buy-row"><strong>Price set by admin</strong><div class="stepper"><button data-minus="toned" aria-label="Remove one toned milk">−</button><output id="qty-toned">0</output><button data-plus="toned" aria-label="Add one toned milk">+</button></div></div></div>
+      </article>
+      <article class="product-card">
+        <div class="packet packet-red"><span>SANGAM</span><b>FULL CREAM<br>MILK</b><small>500 ml</small></div>
+        <div class="product-info"><span class="product-tag red-tag">RED PACKET</span><h3>Full Cream Milk</h3><p>500 ml packet</p><div class="buy-row"><strong>Price set by admin</strong><div class="stepper"><button data-minus="fullcream" aria-label="Remove one full cream milk">−</button><output id="qty-fullcream">0</output><button data-plus="fullcream" aria-label="Add one full cream milk">+</button></div></div></div>
+      </article>
+      <article class="product-card">
+        <div class="packet packet-gold"><span>SANGAM</span><b>GOLD<br>PLUS</b><small>500 ml</small></div>
+        <div class="product-info"><span class="product-tag gold-tag">GOLD PACKET</span><h3>Gold Plus</h3><p>500 ml packet</p><div class="buy-row"><strong>Price set by admin</strong><div class="stepper"><button data-minus="gold" aria-label="Remove one gold plus">−</button><output id="qty-gold">0</output><button data-plus="gold" aria-label="Add one gold plus">+</button></div></div></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="section two-column" id="wallet">
+    <div class="wallet-card">
+      <span class="eyebrow light">PREPAID CUSTOMER WALLET</span><h2>Recharge once.<br>Order with ease.</h2>
+      <p>Wallet recharges are manually checked by the admin before the balance is credited.</p>
+      <div class="upi-box"><small>UPI ID</small><b>8985937626@ybl</b><button id="copyUpi" class="copy-button">Copy UPI ID</button></div>
+      <p class="fine-print">Do not share your UPI PIN or OTP. Keep your UPI transaction reference for verification.</p>
+    </div>
+    <div class="info-card" id="how"><span class="eyebrow">HOW IT WORKS</span><h2>Simple morning routine</h2><ol class="steps"><li><b>Choose your packets</b><span>Select any combination of the three 500 ml varieties.</span></li><li><b>Keep your wallet topped up</b><span>Admin verifies manual UPI recharges.</span></li><li><b>We deliver in the morning</b><span>Orders are subject to service-area and cutoff checks.</span></li></ol></div>
+  </section>
+
+  <section class="section order-panel" id="account">
+    <div class="section-heading"><div><span class="eyebrow">YOUR DELIVERY</span><h2>Delivery preferences</h2></div></div>
+    <div class="form-grid">
+      <label>Full name<input id="customerName" placeholder="Your name"></label>
+      <label>Mobile number<input id="mobile" inputmode="tel" placeholder="10-digit mobile number" maxlength="10"></label>
+      <label class="wide">Delivery address<textarea id="address" rows="2" placeholder="House number, street, area and landmark"></textarea></label>
+      <label class="wide">GPS location <button class="outline-button" id="gpsButton" type="button">◎ Use my current location</button><small id="gpsStatus">Allow location access to capture your delivery pin.</small></label>
+      <label class="wide check-line"><input type="checkbox" id="doorstep"> Leave the milk at my doorstep</label>
+      <label class="wide">Delivery instructions<textarea id="instructions" rows="2" placeholder="Example: Leave near the main door. Please don't ring the bell."></textarea></label>
+      <label>Order type<select id="orderType"><option value="once">One-time order</option><option value="daily">Daily morning subscription</option></select></label>
+    </div>
+    <div class="cart-summary"><div><b>Selected packets: <span id="totalQty">0</span></b><small>Prices and final total will be shown after admin sets product prices.</small></div><button class="primary-button" id="reviewOrder">Review order</button></div>
+    <p class="notice" id="orderNotice">Demo preview only: customer accounts, live wallet balance, payment verification and order submission are not connected yet.</p>
+  </section>
+
+  <section class="section policy-strip">
+    <div><b>2-hour cancellation window</b><span>Cancellation is available within 2 hours of placing an order, subject to the published policy.</span></div>
+    <div><b>Order progress</b><span>Order Taken → Processed → Delivered</span></div>
+    <div><b>Delivery support</b><span>Customers can call the admin if an address is difficult to find.</span></div>
+  </section>
+</main>
+<footer><b>Milkdelivery</b><span>Fresh Sangam Milk for your morning routine.</span><small>Product illustrations are temporary placeholders. Official product photos, prices, centre point and service details will be added before launch.</small></footer>
+<script src="app.js"></script>
+</body>
+</html>
