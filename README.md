@@ -13,3 +13,6 @@ This is a visual/front-end preview, not a live ordering or payment system. Do no
 
 ## Open locally
 Double-click `index.html` to preview. GPS access generally requires HTTPS or localhost, so it may not work when opened directly as a file.
+
+
+Product photos: The three product cards now reference Sangam 500 ml pouch images hosted by third-party grocery image CDNs. An internet connection is required to display them. The Full Cream reference photo currently appears orange/white; confirm the exact local packet design before launch.
