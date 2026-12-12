@@ -6,3 +6,15 @@
 /* Sangam packet product photos */
 .packet-photo{height:190px;margin:18px auto 4px;width:100%;display:flex;align-items:center;justify-content:center;background:#fbfcfa;padding:8px 18px}.packet-photo img{display:block;width:100%;height:100%;max-width:220px;object-fit:contain}.product-card{min-width:0}
 @media(max-width:700px){.packet-photo{height:150px;width:100%;margin:15px auto;padding:7px 8px}.packet-photo img{max-width:130px}}
+
+
+/* Customer support links */
+.support-section{margin:0;padding:34px max(7vw,24px);display:flex;align-items:center;justify-content:space-between;gap:24px;background:#f3f7f2;border-top:1px solid var(--line)}
+.support-section h2{font-family:'Playfair Display',Georgia,serif;color:var(--deep);font-size:27px;margin:8px 0}
+.support-section p{color:var(--muted);font-size:12px;line-height:1.6;margin:0}
+.support-actions{display:flex;gap:10px;flex-wrap:wrap}
+.support-button{display:inline-flex;align-items:center;justify-content:center;padding:13px 17px;border-radius:8px;font-size:12px;font-weight:700}
+.whatsapp-button{background:#1f9d55;color:#fff}
+.call-button{background:var(--green);color:#fff}
+footer a{color:var(--green);font-weight:700;text-decoration:underline}
+@media(max-width:700px){.support-section{align-items:flex-start;flex-direction:column;padding:30px 20px}.support-actions{width:100%}.support-button{flex:1}}
