@@ -1,5 +1,5 @@
 
-// Sangam Milk Delivery - Tenali
+// SANGAM MILK DELIVERY - TENALI
 
 // SUPABASE CONNECTION
 const SUPABASE_URL = "https://psggjilnewuazegmowol.supabase.co";
@@ -10,7 +10,7 @@ const supabaseClient = window.supabase.createClient(
   SUPABASE_PUBLISHABLE_KEY
 );
 
-// CART
+// PRODUCTS
 const quantities = {
   toned: 0,
   fullcream: 0,
@@ -23,7 +23,7 @@ const prices = {
   gold: 39
 };
 
-// FIXED BUSINESS DELIVERY CENTRE
+// FIXED BUSINESS CENTRE
 const DELIVERY_CENTRE = {
   latitude: 16.232291,
   longitude: 80.650516
@@ -35,9 +35,15 @@ let customerLocation = null;
 let deliveryDistance = null;
 let currentSession = null;
 
-// SAFE ELEMENT HELPER
+// ELEMENT HELPER
 function element(id) {
   return document.getElementById(id);
+}
+
+// STATUS HELPER
+function setStatus(id, message) {
+  const node = element(id);
+  if (node) node.textContent = message;
 }
 
 // CART DISPLAY
@@ -52,7 +58,7 @@ function render() {
   element("totalQty").textContent = totalQuantity;
 }
 
-// ADD PRODUCTS
+// CART BUTTONS
 document.querySelectorAll("[data-plus]").forEach(button => {
   button.addEventListener("click", () => {
     const key = button.dataset.plus;
@@ -64,7 +70,6 @@ document.querySelectorAll("[data-plus]").forEach(button => {
   });
 });
 
-// REMOVE PRODUCTS
 document.querySelectorAll("[data-minus]").forEach(button => {
   button.addEventListener("click", () => {
     const key = button.dataset.minus;
@@ -76,7 +81,7 @@ document.querySelectorAll("[data-minus]").forEach(button => {
   });
 });
 
-// COPY UPI ID
+// COPY UPI
 element("copyUpi").addEventListener("click", async () => {
   try {
     await navigator.clipboard.writeText("8985937626@ybl");
@@ -111,45 +116,55 @@ function calculateDistance(lat1, lon1, lat2, lon2) {
   );
 }
 
-// CUSTOMER GPS
+// GPS CAPTURE
 element("gpsButton").addEventListener("click", () => {
-  const status = element("gpsStatus");
-
   customerLocation = null;
   deliveryDistance = null;
 
   if (!navigator.geolocation) {
-    status.textContent = "GPS is not supported. Please enter your address.";
+    setStatus("gpsStatus", "GPS is not supported by this browser.");
     return;
   }
 
-  status.textContent = "Getting your location...";
+  setStatus("gpsStatus", "Getting your location...");
 
   navigator.geolocation.getCurrentPosition(
     position => {
-      const latitude = position.coords.latitude;
-      const longitude = position.coords.longitude;
-
-      customerLocation = { latitude, longitude };
+      customerLocation = {
+        latitude: position.coords.latitude,
+        longitude: position.coords.longitude
+      };
 
       deliveryDistance = calculateDistance(
         DELIVERY_CENTRE.latitude,
         DELIVERY_CENTRE.longitude,
-        latitude,
-        longitude
+        customerLocation.latitude,
+        customerLocation.longitude
       );
 
       if (deliveryDistance <= DELIVERY_RADIUS_KM) {
-        status.textContent =
-          `Delivery available! You are ${deliveryDistance.toFixed(2)} km from our centre.`;
+        setStatus(
+          "gpsStatus",
+          `Delivery available! Distance: ${deliveryDistance.toFixed(2)} km.`
+        );
       } else {
-        status.textContent =
-          `Sorry, your location is ${deliveryDistance.toFixed(2)} km away. Delivery is available only within 5 km.`;
+        setStatus(
+          "gpsStatus",
+          `Outside delivery area. Distance: ${deliveryDistance.toFixed(2)} km.`
+        );
       }
     },
-    () => {
-      status.textContent =
-        "Could not get your location. Allow GPS permission or enter your address and landmark.";
+    error => {
+      const messages = {
+        1: "Location permission denied. Allow GPS or try again.",
+        2: "Location unavailable. Please try again.",
+        3: "GPS timed out. Please try again."
+      };
+
+      setStatus(
+        "gpsStatus",
+        messages[error.code] || "Could not get your location."
+      );
     },
     {
       enableHighAccuracy: true,
@@ -162,16 +177,15 @@ element("gpsButton").addEventListener("click", () => {
 // SEND EMAIL OTP
 element("sendOtp").addEventListener("click", async () => {
   const email = element("loginEmail").value.trim();
-  const status = element("loginStatus");
   const button = element("sendOtp");
 
-  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    status.textContent = "Please enter a valid email address.";
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    setStatus("loginStatus", "Please enter a valid email address.");
     return;
   }
 
   button.disabled = true;
-  status.textContent = "Sending OTP...";
+  setStatus("loginStatus", "Sending login code...");
 
   try {
     const { error } = await supabaseClient.auth.signInWithOtp({
@@ -183,10 +197,12 @@ element("sendOtp").addEventListener("click", async () => {
 
     if (error) throw error;
 
-    status.textContent =
-      "OTP sent. Check your email inbox and spam folder. Enter the six-digit code below.";
+    setStatus(
+      "loginStatus",
+      "Six-digit OTP sent. Check your email and spam folder."
+    );
   } catch (error) {
-    status.textContent = "Could not send OTP: " + error.message;
+    setStatus("loginStatus", "Could not send OTP: " + error.message);
   } finally {
     button.disabled = false;
   }
@@ -196,21 +212,20 @@ element("sendOtp").addEventListener("click", async () => {
 element("verifyOtp").addEventListener("click", async () => {
   const email = element("loginEmail").value.trim();
   const token = element("loginOtp").value.trim();
-  const status = element("loginStatus");
   const button = element("verifyOtp");
 
   if (!email) {
-    status.textContent = "Enter your email address first.";
+    setStatus("loginStatus", "Enter your email address first.");
     return;
   }
 
   if (!/^\d{6}$/.test(token)) {
-    status.textContent = "Please enter the six-digit OTP.";
+    setStatus("loginStatus", "Enter the six-digit OTP.");
     return;
   }
 
   button.disabled = true;
-  status.textContent = "Verifying OTP...";
+  setStatus("loginStatus", "Verifying OTP...");
 
   try {
     const { data, error } = await supabaseClient.auth.verifyOtp({
@@ -224,10 +239,12 @@ element("verifyOtp").addEventListener("click", async () => {
     currentSession = data.session;
     updateLoginDisplay();
 
-    status.textContent = "Login successful!";
+    setStatus("loginStatus", "Login successful!");
     element("loginOtp").value = "";
+
+    await loadCustomerProfile();
   } catch (error) {
-    status.textContent = "OTP verification failed: " + error.message;
+    setStatus("loginStatus", "Login failed: " + error.message);
   } finally {
     button.disabled = false;
   }
@@ -241,6 +258,7 @@ function updateLoginDisplay() {
   if (currentSession) {
     loggedOut.hidden = true;
     loggedIn.hidden = false;
+
     element("loggedInEmail").textContent =
       currentSession.user.email || "Customer";
   } else {
@@ -250,40 +268,199 @@ function updateLoginDisplay() {
   }
 }
 
+// LOAD CUSTOMER PROFILE
+async function loadCustomerProfile() {
+  if (!currentSession) return;
+
+  setStatus("profileStatus", "Loading your saved details...");
+
+  try {
+    const userId = currentSession.user.id;
+
+    const { data, error } = await supabaseClient
+      .from("profiles")
+      .select("*")
+      .eq("id", userId)
+      .maybeSingle();
+
+    if (error) throw error;
+
+    if (!data) {
+      setStatus(
+        "profileStatus",
+        "Welcome! Please enter your delivery details and save them."
+      );
+      return;
+    }
+
+    element("customerName").value = data.full_name || "";
+    element("mobile").value = data.phone || "";
+    element("houseNumber").value = data.house_number || "";
+    element("street").value = data.street || "";
+    element("area").value = data.area || "";
+    element("landmark").value = data.landmark || "";
+
+    if (data.latitude != null && data.longitude != null) {
+      customerLocation = {
+        latitude: Number(data.latitude),
+        longitude: Number(data.longitude)
+      };
+
+      deliveryDistance = calculateDistance(
+        DELIVERY_CENTRE.latitude,
+        DELIVERY_CENTRE.longitude,
+        customerLocation.latitude,
+        customerLocation.longitude
+      );
+
+      setStatus(
+        "gpsStatus",
+        `Saved GPS location loaded. Distance: ${deliveryDistance.toFixed(2)} km.`
+      );
+    }
+
+    setStatus("profileStatus", "Your saved customer details have been loaded.");
+  } catch (error) {
+    setStatus("profileStatus", "Could not load profile: " + error.message);
+  }
+}
+
+// SAVE CUSTOMER PROFILE
+element("saveProfile").addEventListener("click", async () => {
+  if (!currentSession) {
+    setStatus("profileStatus", "Please login before saving your details.");
+    location.hash = "#login";
+    return;
+  }
+
+  const fullName = element("customerName").value.trim();
+  const mobile = element("mobile").value.replace(/\D/g, "");
+  const houseNumber = element("houseNumber").value.trim();
+  const street = element("street").value.trim();
+  const area = element("area").value.trim();
+  const landmark = element("landmark").value.trim();
+
+  if (!fullName || !mobile || !houseNumber || !street || !area) {
+    setStatus(
+      "profileStatus",
+      "Please fill in your name, mobile number, house number, street and area."
+    );
+    return;
+  }
+
+  if (!/^[6-9]\d{9}$/.test(mobile)) {
+    setStatus("profileStatus", "Enter a valid 10-digit Indian mobile number.");
+    return;
+  }
+
+  if (!customerLocation) {
+    setStatus("profileStatus", "Please capture your GPS location before saving.");
+    return;
+  }
+
+  if (deliveryDistance > DELIVERY_RADIUS_KM) {
+    setStatus(
+      "profileStatus",
+      "Your GPS location is outside the 5 km delivery area."
+    );
+    return;
+  }
+
+  const button = element("saveProfile");
+  button.disabled = true;
+  setStatus("profileStatus", "Saving your customer details...");
+
+  try {
+    const profile = {
+      id: currentSession.user.id,
+      full_name: fullName,
+      phone: mobile,
+      house_number: houseNumber,
+      street: street,
+      area: area,
+      landmark: landmark || null,
+      latitude: customerLocation.latitude,
+      longitude: customerLocation.longitude
+    };
+
+    const { error } = await supabaseClient
+      .from("profiles")
+      .upsert(profile, { onConflict: "id" });
+
+    if (error) throw error;
+
+    setStatus(
+      "profileStatus",
+      "Your customer details and delivery location were saved successfully!"
+    );
+  } catch (error) {
+    setStatus(
+      "profileStatus",
+      "Could not save your details: " + error.message
+    );
+  } finally {
+    button.disabled = false;
+  }
+});
+
 // LOGOUT
 element("logoutButton").addEventListener("click", async () => {
   const { error } = await supabaseClient.auth.signOut();
 
   if (error) {
-    element("loginStatus").textContent = "Logout failed: " + error.message;
+    setStatus("loginStatus", "Logout failed: " + error.message);
     return;
   }
 
   currentSession = null;
+  customerLocation = null;
+  deliveryDistance = null;
+
   updateLoginDisplay();
-  element("loginStatus").textContent = "You have logged out.";
+
+  setStatus("loginStatus", "You have logged out.");
+  setStatus("profileStatus", "Login to view or update your details.");
+  setStatus("gpsStatus", "Capture your delivery location.");
+
+  [
+    "customerName",
+    "mobile",
+    "houseNumber",
+    "street",
+    "area",
+    "landmark"
+  ].forEach(id => {
+    element(id).value = "";
+  });
 });
 
-// CHECK EXISTING LOGIN SESSION
+// CHECK EXISTING SESSION
 async function checkLoginSession() {
   const { data, error } = await supabaseClient.auth.getSession();
 
   if (error) {
-    element("loginStatus").textContent =
-      "Could not check login session: " + error.message;
+    setStatus("loginStatus", "Session error: " + error.message);
     return;
   }
 
   currentSession = data.session;
   updateLoginDisplay();
+
+  if (currentSession) {
+    await loadCustomerProfile();
+  }
 }
 
+// AUTH STATE CHANGES
 supabaseClient.auth.onAuthStateChange((_event, session) => {
   currentSession = session;
   updateLoginDisplay();
-});
 
-checkLoginSession();
+  if (session) {
+    // Defer profile loading until after the auth event callback.
+    setTimeout(() => loadCustomerProfile(), 0);
+  }
+});
 
 // REVIEW CART - PREVIEW ONLY
 element("reviewOrder").addEventListener("click", () => {
@@ -295,23 +472,34 @@ element("reviewOrder").addEventListener("click", () => {
   const note = element("orderNotice");
 
   if (!currentSession) {
-    note.textContent = "Please login with your email before reviewing your order.";
+    note.textContent = "Please login before reviewing your order.";
     location.hash = "#login";
     return;
   }
 
   if (totalQuantity === 0) {
-    note.textContent = "Please select at least one 500 ml packet.";
+    note.textContent = "Please select at least one milk packet.";
     return;
   }
 
   if (!customerLocation) {
-    note.textContent = "Please capture your GPS location to check delivery availability.";
+    note.textContent = "Please capture your GPS location.";
+    location.hash = "#account";
     return;
   }
 
   if (deliveryDistance > DELIVERY_RADIUS_KM) {
-    note.textContent = "Sorry, your location is outside our 5 km delivery area.";
+    note.textContent = "Your location is outside our 5 km delivery area.";
+    return;
+  }
+
+  const fullName = element("customerName").value.trim();
+  const mobile = element("mobile").value.trim();
+  const area = element("area").value.trim();
+
+  if (!fullName || !mobile || !area) {
+    note.textContent = "Please complete and save your customer details first.";
+    location.hash = "#account";
     return;
   }
 
@@ -322,7 +510,10 @@ element("reviewOrder").addEventListener("click", () => {
   }
 
   note.textContent =
-    `Order preview: ${totalQuantity} packet(s), estimated total ₹${totalAmount}. Your location is within our delivery area. Live wallet payment and order submission are not connected yet.`;
+    `Order preview: ${totalQuantity} packet(s), estimated total ₹${totalAmount}. ` +
+    `Delivery area check passed. Wallet payment and order submission are not connected yet.`;
 });
 
+// INITIALISE
 render();
+checkLoginSession();
