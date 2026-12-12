@@ -242,7 +242,7 @@ element("verifyOtp").addEventListener("click", async () => {
     setStatus("loginStatus", "Login successful!");
     element("loginOtp").value = "";
 
-    await loadCustomerProfile();
+    await loadCustomerProfile();\n    await loadWalletBalance();
   } catch (error) {
     setStatus("loginStatus", "Login failed: " + error.message);
   } finally {
@@ -459,6 +459,64 @@ supabaseClient.auth.onAuthStateChange((_event, session) => {
   if (session) {
     // Defer profile loading until after the auth event callback.
     setTimeout(() => loadCustomerProfile(), 0);
+  }
+});
+
+// WALLET BALANCE AND MANUAL UPI RECHARGE REQUESTS
+async function loadWalletBalance() {
+  if (!currentSession) {
+    element("walletBalance").textContent = "Login to view balance";
+    return;
+  }
+  try {
+    const { data, error } = await supabaseClient
+      .from("wallets")
+      .select("balance")
+      .eq("user_id", currentSession.user.id)
+      .maybeSingle();
+    if (error) throw error;
+    element("walletBalance").textContent = "₹" + Number(data?.balance || 0).toFixed(2);
+  } catch (error) {
+    element("walletBalance").textContent = "Unable to load balance";
+    setStatus("rechargeStatus", "Wallet error: " + error.message);
+  }
+}
+
+element("submitRecharge").addEventListener("click", async () => {
+  if (!currentSession) {
+    setStatus("rechargeStatus", "Please login before submitting a recharge.");
+    location.hash = "#login";
+    return;
+  }
+  const amount = Number(element("rechargeAmount").value);
+  const reference = element("upiReference").value.trim();
+  if (!Number.isInteger(amount) || amount < 1 || amount > 10000) {
+    setStatus("rechargeStatus", "Enter a whole amount between ₹1 and ₹10,000.");
+    return;
+  }
+  if (reference.length < 6 || reference.length > 80) {
+    setStatus("rechargeStatus", "Enter the UPI transaction reference (at least 6 characters).");
+    return;
+  }
+  const button = element("submitRecharge");
+  button.disabled = true;
+  setStatus("rechargeStatus", "Submitting recharge request…");
+  try {
+    const { error } = await supabaseClient.from("wallet_transactions").insert({
+      user_id: currentSession.user.id,
+      amount,
+      transaction_type: "recharge",
+      status: "pending",
+      upi_reference: reference
+    });
+    if (error) throw error;
+    element("rechargeAmount").value = "";
+    element("upiReference").value = "";
+    setStatus("rechargeStatus", "Recharge request submitted. Your wallet will be credited after admin verifies the payment.");
+  } catch (error) {
+    setStatus("rechargeStatus", "Could not submit request: " + error.message);
+  } finally {
+    button.disabled = false;
   }
 });
 
