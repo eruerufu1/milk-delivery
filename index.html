@@ -128,6 +128,16 @@
         <button id="copyUpi" class="copy-button">Copy UPI ID</button>
       </div>
       <p class="fine-print">Never share your UPI PIN or OTP.</p>
+      <div class="upi-box" id="walletActions">
+        <small>YOUR WALLET BALANCE</small>
+        <b id="walletBalance">Login to view balance</b>
+        <label for="rechargeAmount">Recharge amount (₹)</label>
+        <input id="rechargeAmount" type="number" min="1" max="10000" step="1" placeholder="Example: 500">
+        <label for="upiReference">UPI transaction reference / UTR</label>
+        <input id="upiReference" type="text" maxlength="80" placeholder="Enter payment reference">
+        <button id="submitRecharge" class="copy-button" type="button">Submit recharge request</button>
+        <small id="rechargeStatus">Pay to 8985937626@ybl first, then submit your reference. Admin verifies before crediting.</small>
+      </div>
     </div>
 
     <div class="info-card" id="how">
@@ -247,13 +257,13 @@
     <div class="cart-summary">
       <div>
         <b>Selected packets: <span id="totalQty">0</span></b>
-        <small>Prices shown are product prices. Wallet checkout is not connected yet.</small>
+        <small>Your wallet balance must cover the order total.</small>
       </div>
       <button class="primary-button" id="reviewOrder" type="button">Review order</button>
     </div>
 
     <p class="notice" id="orderNotice">
-      Login and GPS are required for this preview. Live wallet and order submission are not connected yet.
+      Login, GPS and sufficient wallet balance are required. Order placement is being prepared.
     </p>
   </section>
 
