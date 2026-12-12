@@ -255,6 +255,7 @@ function updateLoginDisplay() {
   const loggedOut = element("loggedOut");
   const loggedIn = element("loggedIn");
 
+  element("walletActions").hidden = !currentSession;
   if (currentSession) {
     loggedOut.hidden = true;
     loggedIn.hidden = false;
@@ -413,6 +414,7 @@ element("logoutButton").addEventListener("click", async () => {
   }
 
   currentSession = null;
+  element("walletActions").hidden = true;
   customerLocation = null;
   deliveryDistance = null;
 
@@ -448,6 +450,7 @@ async function checkLoginSession() {
 
   if (currentSession) {
     await loadCustomerProfile();
+    await loadWalletBalance();
   }
 }
 
@@ -458,7 +461,7 @@ supabaseClient.auth.onAuthStateChange((_event, session) => {
 
   if (session) {
     // Defer profile loading until after the auth event callback.
-    setTimeout(() => loadCustomerProfile(), 0);
+    setTimeout(async () => { await loadCustomerProfile(); await loadWalletBalance(); }, 0);
   }
 });
 
@@ -512,7 +515,7 @@ element("submitRecharge").addEventListener("click", async () => {
     if (error) throw error;
     element("rechargeAmount").value = "";
     element("upiReference").value = "";
-    setStatus("rechargeStatus", "Recharge request submitted. Your wallet will be credited after admin verifies the payment.");
+    setStatus("rechargeStatus", "Request received! It is waiting for admin verification. Your wallet balance will update after approval.");
   } catch (error) {
     setStatus("rechargeStatus", "Could not submit request: " + error.message);
   } finally {
