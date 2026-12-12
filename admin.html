@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Sangam Milk Delivery | Admin</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.admin-wrap{max-width:1200px;margin:auto;padding:32px 20px}.admin-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:22px}.admin-card{border:1px solid #e4ebe5;border-radius:12px;padding:18px;overflow:auto;background:white}.admin-card h2{font-size:22px;margin:0 0 14px;color:#104b31}.admin-table{width:100%;border-collapse:collapse;font-size:12px;min-width:620px}.admin-table th,.admin-table td{padding:9px;border-bottom:1px solid #e4ebe5;text-align:left;vertical-align:top}.admin-table th{background:#f3f7f2}.admin-table button,.admin-table select{padding:7px;border:1px solid #cbded0;border-radius:6px;background:#f4faf5;color:#104b31}.admin-login{max-width:480px}.admin-muted{color:#68776e;font-size:12px}.admin-actions{display:flex;gap:6px;flex-wrap:wrap}.admin-status{margin:14px 0}.admin-hidden{display:none!important}@media(max-width:760px){.admin-grid{grid-template-columns:1fr}}
+</style></head>
+<body>
+<header class="site-header"><a class="brand" href="https://milkdelivery.in/"><span class="brand-mark">🥛</span><span><b>Sangam Milk Delivery</b><small>Admin dashboard</small></span></a><a href="https://milkdelivery.in/">Customer site ↗</a></header>
+<main class="admin-wrap">
+<div class="admin-top"><div><span class="eyebrow">PRIVATE ADMIN AREA</span><h1 style="color:#104b31">Admin dashboard</h1><p class="admin-muted">Customer records, orders and wallet recharge requests.</p></div><button id="refreshBtn" class="outline-button admin-hidden">Refresh data</button></div>
+<section id="loginPanel" class="admin-card admin-login">
+<h2>Admin login</h2><p class="admin-muted">Use the authorized admin email account. Access is checked by the database after login.</p>
+<label>Email address<input id="adminEmail" type="email" autocomplete="email" placeholder="Admin email"></label>
+<button id="sendAdminOtp" class="primary-button" style="margin-top:12px">Send OTP</button>
+<label style="display:block;margin-top:14px">Six-digit OTP<input id="adminOtp" inputmode="numeric" maxlength="6" placeholder="Enter email code"></label>
+<button id="verifyAdminOtp" class="primary-button" style="margin-top:12px">Verify and open dashboard</button>
+</section>
+<p id="adminStatus" class="notice admin-status">Sign in with the admin email.</p>
+<section id="dashboard" class="admin-hidden">
+<div class="admin-top"><p id="adminIdentity" class="admin-muted"></p><button id="logoutAdmin" class="outline-button">Logout</button></div>
+<div class="admin-grid">
+<section class="admin-card"><h2>Orders</h2><div id="ordersBox" class="admin-muted">Loading…</div></section>
+<section class="admin-card"><h2>Recharge requests</h2><div id="rechargesBox" class="admin-muted">Loading…</div></section>
+<section class="admin-card"><h2>Customers</h2><div id="customersBox" class="admin-muted">Loading…</div></section>
+<section class="admin-card"><h2>Wallet balances</h2><div id="walletsBox" class="admin-muted">Loading…</div></section>
+</div></section></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="admin.js"></script>
+</body></html>
