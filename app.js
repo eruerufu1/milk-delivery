@@ -242,7 +242,8 @@ element("verifyOtp").addEventListener("click", async () => {
     setStatus("loginStatus", "Login successful!");
     element("loginOtp").value = "";
 
-    await loadCustomerProfile();\n    await loadWalletBalance();
+    await loadCustomerProfile();
+    await loadWalletBalance();
   } catch (error) {
     setStatus("loginStatus", "Login failed: " + error.message);
   } finally {
