@@ -54,9 +54,9 @@ async function loadOrders(){
  $("count").textContent=data.length;
  if(!data.length){$("orders").innerHTML='<div class="empty">No assigned deliveries right now. Pull Refresh when new orders are assigned.</div>';return;}
  $("orders").innerHTML="";
- data.forEach(o=>{
+ data.forEach((o,index)=>{
   const card=document.createElement("article");card.className="order";
-  const h=document.createElement("h2");h.textContent="Order #"+o.id;
+  const h=document.createElement("h2");const ordinals=["First","Second","Third","Fourth","Fifth","Sixth","Seventh","Eighth","Ninth","Tenth"];h.textContent=(ordinals[index]||("Order "+(index+1)))+" delivery · Order ID #"+o.id;
   const status=document.createElement("p");status.textContent="Status: "+o.status.replaceAll("_"," ").toUpperCase();
   const meta=document.createElement("div");meta.className="meta";
   const phone=o.recipient_phone||"";
