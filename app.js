@@ -510,9 +510,13 @@ async function loadWalletBalance() {
       .eq("user_id", currentSession.user.id)
       .maybeSingle();
     if (error) throw error;
-    currentWalletBalance = Number(data?.balance || 0);\n    element("walletBalance").textContent = "₹" + currentWalletBalance.toFixed(2);\n    render();
+    currentWalletBalance = Number(data?.balance || 0);
+    element("walletBalance").textContent = "₹" + currentWalletBalance.toFixed(2);
+    render();
   } catch (error) {
-    currentWalletBalance = null;\n    element("walletBalance").textContent = "Unable to load balance";\n    render();
+    currentWalletBalance = null;
+    element("walletBalance").textContent = "Unable to load balance";
+    render();
     setStatus("rechargeStatus", "Wallet error: " + error.message);
   }
 }
