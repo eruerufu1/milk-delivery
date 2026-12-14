@@ -510,8 +510,8 @@ element("submitRecharge").addEventListener("click", async () => {
   }
   const amount = Number(element("rechargeAmount").value);
   const reference = element("upiReference").value.trim();
-  if (!Number.isInteger(amount) || amount < 1 || amount > 10000) {
-    setStatus("rechargeStatus", "Enter a whole amount between ₹1 and ₹10,000.");
+  if (!Number.isInteger(amount) || amount < 100 || amount > 10000) {
+    setStatus("rechargeStatus", "Minimum recharge is ₹100. Enter an amount between ₹100 and ₹10,000.");
     return;
   }
   if (reference.length < 6 || reference.length > 80) {
