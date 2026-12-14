@@ -244,6 +244,7 @@ element("verifyOtp").addEventListener("click", async () => {
 
     await loadCustomerProfile();
     await loadWalletBalance();
+    await refreshCustomerExtras();
   } catch (error) {
     setStatus("loginStatus", "Login failed: " + error.message);
   } finally {
@@ -547,86 +548,115 @@ async function getActiveProductIds() {
   };
 }
 
-element("reviewOrder").addEventListener("click", async () => {
-  const note = element("orderNotice");
-  const totalQuantity = Object.values(quantities).reduce((sum, value) => sum + value, 0);
+// MULTI-ADDRESS BOOK, RECIPIENT CHECKOUT AND ORDER HISTORY
+let addressLocation = null;
+let savedAddresses = [];
+let mapInstance = null;
+let mapMarker = null;
 
-  if (!currentSession) {
-    note.textContent = "Please login before placing an order.";
-    location.hash = "#login";
-    return;
-  }
-
-  if (totalQuantity === 0) {
-    note.textContent = "Please select at least one milk packet.";
-    return;
-  }
-
-  if (!customerLocation || deliveryDistance === null || deliveryDistance > DELIVERY_RADIUS_KM) {
-    note.textContent = "Please capture a valid GPS location within our 5 km delivery area.";
-    location.hash = "#account";
-    return;
-  }
-
-  const fullName = element("customerName").value.trim();
-  const mobile = element("mobile").value.replace(/\D/g, "");
-  const address = [
-    element("houseNumber").value.trim(),
-    element("street").value.trim(),
-    element("area").value.trim(),
-    element("landmark").value.trim()
-  ].filter(Boolean).join(", ");
-
-  if (!fullName || !/^[6-9]\d{9}$/.test(mobile) ||
-      !element("houseNumber").value.trim() ||
-      !element("street").value.trim() ||
-      !element("area").value.trim()) {
-    note.textContent = "Complete your name, valid mobile number and delivery address, then save your details.";
-    location.hash = "#account";
-    return;
-  }
-
-  const button = element("reviewOrder");
-  button.disabled = true;
-  note.textContent = "Checking products and wallet...";
-
-  try {
-    const productIds = await getActiveProductIds();
-    const items = [];
-
-    for (const key of ["toned", "fullcream", "gold"]) {
-      if (quantities[key] > 0) {
-        if (!productIds[key]) {
-          throw new Error("The " + key + " 500ml product is not available. Please contact us.");
-        }
-        items.push({
-          product_id: productIds[key].id,
-          quantity: quantities[key]
-        });
-      }
-    }
-
-    const { data, error } = await supabaseClient.rpc("place_milk_order", {
-      p_items: items,
-      p_delivery_address: address,
-      p_latitude: customerLocation.latitude,
-      p_longitude: customerLocation.longitude,
-      p_delivery_instructions: element("instructions").value.trim() || null,
-      p_leave_at_doorstep: element("doorstep").checked
-    });
-
-    if (error) throw error;
-
-    Object.keys(quantities).forEach(key => quantities[key] = 0);
-    render();
-    await loadWalletBalance();
-    note.textContent = "Order placed successfully! Order number: " + data + ". Your order status is Order Taken.";
-  } catch (error) {
-    note.textContent = "Order not placed: " + (error.message || "Please try again.");
-  } finally {
-    button.disabled = false;
-  }
+function addressText(a) {
+ return [a.house_number,a.street,a.area,a.landmark].filter(Boolean).join(", ");
+}
+async function loadSavedAddresses() {
+ if(!currentSession) return;
+ const {data,error}=await supabaseClient.from("customer_addresses").select("*").order("is_default",{ascending:false}).order("created_at");
+ if(error) throw error;
+ savedAddresses=data||[];
+ const select=element("savedAddress");
+ select.innerHTML='<option value="">Select an address</option>';
+ savedAddresses.forEach(a=>{
+  const opt=document.createElement("option"); opt.value=a.id; opt.textContent=(a.label||"Address")+" — "+addressText(a); select.appendChild(opt);
+ });
+ if(savedAddresses.length) select.value=String(savedAddresses[0].id);
+}
+function selectedAddress(){return savedAddresses.find(a=>String(a.id)===String(element("savedAddress").value));}
+async function saveNewAddress(){
+ if(!currentSession) throw new Error("Login first.");
+ const fields=["addressLabel","addressRecipientName","addressRecipientPhone","addressHouse","addressStreet","addressArea"];
+ const vals=fields.map(id=>element(id).value.trim());
+ const [label,name,phone,house,street,area]=vals;
+ const mobile=phone.replace(/\D/g,"");
+ if(!name||!house||!street||!area||!/^([6-9]\d{9})$/.test(mobile)) throw new Error("Enter recipient name, valid mobile, house number, street and area.");
+ if(!addressLocation) throw new Error("Use GPS or pin the address on the map.");
+ const distance=calculateDistance(DELIVERY_CENTRE.latitude,DELIVERY_CENTRE.longitude,addressLocation.latitude,addressLocation.longitude);
+ if(distance>5) throw new Error("This address is outside the 5 km delivery area.");
+ const payload={user_id:currentSession.user.id,label:label||"Home",recipient_name:name,recipient_phone:mobile,house_number:house,street,area,landmark:element("addressLandmark").value.trim()||null,latitude:addressLocation.latitude,longitude:addressLocation.longitude,is_default:savedAddresses.length===0};
+ const {error}=await supabaseClient.from("customer_addresses").insert(payload);
+ if(error) throw error;
+ await loadSavedAddresses();
+ element("savedAddress").value=String(savedAddresses[savedAddresses.length-1].id);
+ setStatus("addressStatus","Address saved successfully. Distance: "+distance.toFixed(2)+" km.");
+}
+element("saveAddress").addEventListener("click",async()=>{
+ const b=element("saveAddress");b.disabled=true;
+ try{await saveNewAddress();}catch(e){setStatus("addressStatus",e.message);}finally{b.disabled=false;}
 });
+element("addressGps").addEventListener("click",()=>{
+ if(!navigator.geolocation){setStatus("addressGpsStatus","GPS not supported.");return;}
+ setStatus("addressGpsStatus","Getting GPS location…");
+ navigator.geolocation.getCurrentPosition(p=>{
+  addressLocation={latitude:p.coords.latitude,longitude:p.coords.longitude};
+  const d=calculateDistance(DELIVERY_CENTRE.latitude,DELIVERY_CENTRE.longitude,addressLocation.latitude,addressLocation.longitude);
+  setStatus("addressGpsStatus",d<=5?"Location is in the delivery area ("+d.toFixed(2)+" km).":"Outside delivery area ("+d.toFixed(2)+" km).");
+  if(mapInstance){mapInstance.setView([addressLocation.latitude,addressLocation.longitude],16);if(mapMarker)mapMarker.setLatLng([addressLocation.latitude,addressLocation.longitude]);else mapMarker=L.marker([addressLocation.latitude,addressLocation.longitude]).addTo(mapInstance);}
+ },e=>setStatus("addressGpsStatus","Could not get GPS. Allow location permission and retry."),{enableHighAccuracy:true,timeout:15000});
+});
+element("savedAddress").addEventListener("change",()=>{const a=selectedAddress();if(a){addressLocation={latitude:a.latitude,longitude:a.longitude};}});
+element("orderFor").addEventListener("change",()=>{element("otherRecipient").hidden=element("orderFor").value!=="someone_else";});
+async function loadOrderHistory(){
+ if(!currentSession)return;
+ const {data,error}=await supabaseClient.from("orders").select("id,created_at,total_amount,status,delivery_address,recipient_name,order_for").eq("user_id",currentSession.user.id).order("created_at",{ascending:false}).limit(30);
+ if(error)throw error;
+ const root=element("ordersList");root.innerHTML="";
+ if(!data?.length){root.textContent="No orders yet.";return;}
+ data.forEach(o=>{const card=document.createElement("article");card.className="info-card";card.style.margin="12px 0";
+ const h=document.createElement("h3");h.textContent="Order #"+o.id;
+ const p=document.createElement("p");p.textContent=new Date(o.created_at).toLocaleString("en-IN")+" · ₹"+Number(o.total_amount).toFixed(2)+" · "+String(o.status).replaceAll("_"," ");
+ const a=document.createElement("p");a.textContent=(o.recipient_name||"Customer")+" · "+o.delivery_address;
+ card.append(h,p,a);root.append(card);});
+}
+element("reviewOrder").addEventListener("click",async()=>{
+ const note=element("orderNotice");const totalQuantity=Object.values(quantities).reduce((a,b)=>a+b,0);
+ if(!currentSession){note.textContent="Please login first.";location.hash="#login";return;}
+ if(!totalQuantity){note.textContent="Select at least one packet.";return;}
+ const addr=selectedAddress();if(!addr){note.textContent="Please save and select a delivery address.";location.hash="#addressBook";return;}
+ const recipient=element("orderFor").value;
+ const recipientName=recipient==="someone_else"?element("checkoutRecipientName").value.trim():null;
+ const recipientPhone=recipient==="someone_else"?element("checkoutRecipientPhone").value.replace(/\D/g,""):null;
+ if(recipient==="someone_else"&&(!recipientName||!/^([6-9]\d{9})$/.test(recipientPhone))){note.textContent="Enter recipient name and valid 10-digit mobile.";return;}
+ const button=element("reviewOrder");button.disabled=true;note.textContent="Checking cart and wallet…";
+ try{
+  const ids=await getActiveProductIds();const items=[];
+  for(const key of ["toned","fullcream","gold"]){if(quantities[key]>0){if(!ids[key])throw new Error("Selected milk variety is unavailable.");items.push({product_id:ids[key].id,quantity:quantities[key]});}}
+  const {data,error}=await supabaseClient.rpc("place_milk_order_v2",{p_items:items,p_address_id:addr.id,p_order_for:recipient,p_recipient_name:recipientName,p_recipient_phone:recipientPhone,p_delivery_instructions:element("instructions").value.trim()||null,p_leave_at_doorstep:element("doorstep").checked});
+  if(error)throw error;
+  Object.keys(quantities).forEach(k=>quantities[k]=0);render();await loadWalletBalance();await loadOrderHistory();
+  note.textContent="";note.className="notice order-confirmed";
+  note.innerHTML="";
+  const title=document.createElement("strong");title.textContent="ORDER CONFIRMED";
+  const number=document.createElement("div");number.className="confirmed-number";number.textContent="Order #"+data;
+  const date=document.createElement("p");date.textContent="Delivery: Next morning";
+  const status=document.createElement("p");status.textContent="Current status: Order Taken";
+  note.append(title,number,date,status);
+ }catch(e){note.textContent="Order not placed: "+(e.message||"Please try again.");}
+ finally{button.disabled=false;}
+});
+async function initAddressMap(){
+ if(!window.L)return;
+ mapInstance=L.map("addressMap").setView([16.232291,80.650516],13);
+ L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(mapInstance);
+ L.circle([16.232291,80.650516],{radius:5000,color:"#176b43",fillOpacity:.06}).addTo(mapInstance);
+ mapInstance.on("click",e=>{
+  addressLocation={latitude:e.latlng.lat,longitude:e.latlng.lng};
+  if(mapMarker)mapMarker.setLatLng(e.latlng);else mapMarker=L.marker(e.latlng).addTo(mapInstance);
+  const d=calculateDistance(16.232291,80.650516,e.latlng.lat,e.latlng.lng);
+  setStatus("addressGpsStatus",d<=5?"Pinned location is in delivery area ("+d.toFixed(2)+" km).":"Pinned location is outside 5 km ("+d.toFixed(2)+" km).");
+ });
+}
+async function refreshCustomerExtras(){
+ if(!currentSession)return;
+ try{await loadSavedAddresses();await loadOrderHistory();}catch(e){setStatus("addressStatus","Could not load account details: "+e.message);}
+}
 
 // INITIALISE
 render();
