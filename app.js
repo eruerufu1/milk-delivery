@@ -34,6 +34,7 @@ const DELIVERY_RADIUS_KM = 5;
 let customerLocation = null;
 let deliveryDistance = null;
 let currentSession = null;
+let currentWalletBalance = null;
 let authMode = "signup";
 
 // ELEMENT HELPER
@@ -57,6 +58,20 @@ function render() {
   }
 
   element("totalQty").textContent = totalQuantity;
+  const cartTotal = Object.entries(quantities).reduce((sum, [key, qty]) => sum + prices[key] * qty, 0);
+  element("cartTotal").textContent = "₹" + cartTotal.toFixed(2);
+  if (currentWalletBalance === null) {
+    element("cartBalanceLine").textContent = currentSession ? "Wallet balance: Loading…" : "Wallet balance: Login to view";
+    element("cartWalletCheck").textContent = "Login to compare your wallet balance with this order.";
+  } else {
+    element("cartBalanceLine").textContent = "Wallet balance: ₹" + currentWalletBalance.toFixed(2);
+    const difference = currentWalletBalance - cartTotal;
+    element("cartWalletCheck").textContent = cartTotal === 0
+      ? "Add packets to see whether your wallet covers the order."
+      : difference >= 0
+        ? "Wallet is sufficient. ₹" + difference.toFixed(2) + " will remain after this order."
+        : "Wallet is short by ₹" + Math.abs(difference).toFixed(2) + ". Please recharge before ordering.";
+  }
 }
 
 // CART BUTTONS
@@ -495,9 +510,9 @@ async function loadWalletBalance() {
       .eq("user_id", currentSession.user.id)
       .maybeSingle();
     if (error) throw error;
-    element("walletBalance").textContent = "₹" + Number(data?.balance || 0).toFixed(2);
+    currentWalletBalance = Number(data?.balance || 0);\n    element("walletBalance").textContent = "₹" + currentWalletBalance.toFixed(2);\n    render();
   } catch (error) {
-    element("walletBalance").textContent = "Unable to load balance";
+    currentWalletBalance = null;\n    element("walletBalance").textContent = "Unable to load balance";\n    render();
     setStatus("rechargeStatus", "Wallet error: " + error.message);
   }
 }
