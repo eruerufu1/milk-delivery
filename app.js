@@ -184,6 +184,11 @@ element("sendOtp").addEventListener("click", async () => {
   const email = element("loginEmail").value.trim();
   const button = element("sendOtp");
 
+  if (!element("customerTermsAgree").checked) {
+    setStatus("loginStatus", "Please read and accept the Terms & Conditions before continuing.");
+    return;
+  }
+
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     setStatus("loginStatus", "Please enter a valid email address.");
     return;
@@ -217,6 +222,10 @@ element("sendOtp").addEventListener("click", async () => {
 element("verifyOtp").addEventListener("click", async () => {
   const email = element("loginEmail").value.trim();
   const token = element("loginOtp").value.trim();
+  if (!element("customerTermsAgree").checked) {
+    setStatus("loginStatus", "Please read and accept the Terms & Conditions before continuing.");
+    return;
+  }
   const button = element("verifyOtp");
 
   if (!email) {
