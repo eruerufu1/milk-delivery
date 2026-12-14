@@ -524,17 +524,36 @@ element("submitRecharge").addEventListener("click", async () => {
   }
 });
 
-// REVIEW CART - PREVIEW ONLY
-element("reviewOrder").addEventListener("click", () => {
-  const totalQuantity = Object.values(quantities).reduce(
-    (sum, value) => sum + value,
-    0
+// PLACE ORDER - SECURE WALLET CHECKOUT
+async function getActiveProductIds() {
+  const { data, error } = await supabaseClient
+    .from("products")
+    .select("id, color, size_ml")
+    .eq("active", true);
+
+  if (error) throw error;
+
+  const products = data || [];
+  const find = (terms) => products.find(p =>
+    terms.some(term => String(p.color || "").toLowerCase().includes(term)) &&
+    Number(p.size_ml) === 500
   );
 
+  const selected = {
+    toned: find(["red", "toned"]),
+    fullcream: find(["blue", "full", "cream"]),
+    gold: find(["gold"])
+  };
+
+  return selected;
+}
+
+element("reviewOrder").addEventListener("click", async () => {
   const note = element("orderNotice");
+  const totalQuantity = Object.values(quantities).reduce((sum, value) => sum + value, 0);
 
   if (!currentSession) {
-    note.textContent = "Please login before reviewing your order.";
+    note.textContent = "Please login before placing an order.";
     location.hash = "#login";
     return;
   }
@@ -544,36 +563,70 @@ element("reviewOrder").addEventListener("click", () => {
     return;
   }
 
-  if (!customerLocation) {
-    note.textContent = "Please capture your GPS location.";
+  if (!customerLocation || deliveryDistance === null || deliveryDistance > DELIVERY_RADIUS_KM) {
+    note.textContent = "Please capture a valid GPS location within our 5 km delivery area.";
     location.hash = "#account";
-    return;
-  }
-
-  if (deliveryDistance > DELIVERY_RADIUS_KM) {
-    note.textContent = "Your location is outside our 5 km delivery area.";
     return;
   }
 
   const fullName = element("customerName").value.trim();
-  const mobile = element("mobile").value.trim();
-  const area = element("area").value.trim();
+  const mobile = element("mobile").value.replace(/\D/g, "");
+  const address = [
+    element("houseNumber").value.trim(),
+    element("street").value.trim(),
+    element("area").value.trim(),
+    element("landmark").value.trim()
+  ].filter(Boolean).join(", ");
 
-  if (!fullName || !mobile || !area) {
-    note.textContent = "Please complete and save your customer details first.";
+  if (!fullName || !/^[6-9]\d{9}$/.test(mobile) ||
+      !element("houseNumber").value.trim() ||
+      !element("street").value.trim() ||
+      !element("area").value.trim()) {
+    note.textContent = "Complete your name, valid mobile number and delivery address, then save your details.";
     location.hash = "#account";
     return;
   }
 
-  let totalAmount = 0;
+  const button = element("reviewOrder");
+  button.disabled = true;
+  note.textContent = "Checking products and wallet...";
 
-  for (const [key, quantity] of Object.entries(quantities)) {
-    totalAmount += quantity * prices[key];
+  try {
+    const productIds = await getActiveProductIds();
+    const items = [];
+
+    for (const key of ["toned", "fullcream", "gold"]) {
+      if (quantities[key] > 0) {
+        if (!productIds[key]) {
+          throw new Error("The " + key + " 500ml product is not available. Please contact us.");
+        }
+        items.push({
+          product_id: productIds[key].id,
+          quantity: quantities[key]
+        });
+      }
+    }
+
+    const { data, error } = await supabaseClient.rpc("place_milk_order", {
+      p_items: items,
+      p_delivery_address: address,
+      p_latitude: customerLocation.latitude,
+      p_longitude: customerLocation.longitude,
+      p_delivery_instructions: "",
+      p_leave_at_doorstep: false
+    });
+
+    if (error) throw error;
+
+    Object.keys(quantities).forEach(key => quantities[key] = 0);
+    render();
+    await loadWalletBalance();
+    note.textContent = "Order placed successfully! Order number: " + data + ". Your order status is Order Taken.";
+  } catch (error) {
+    note.textContent = "Order not placed: " + (error.message || "Please try again.");
+  } finally {
+    button.disabled = false;
   }
-
-  note.textContent =
-    `Order preview: ${totalQuantity} packet(s), estimated total ₹${totalAmount}. ` +
-    `Delivery area check passed. Wallet payment and order submission are not connected yet.`;
 });
 
 // INITIALISE
