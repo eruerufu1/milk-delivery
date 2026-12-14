@@ -9,12 +9,14 @@ $("showLogin").addEventListener("click",()=>showAuth("login"));
 $("showRegister").addEventListener("click",()=>showAuth("register"));
 $("registerSend").addEventListener("click",async()=>{
  const email=$("regEmail").value.trim().toLowerCase(),name=$("regName").value.trim(),phone=$("regPhone").value.replace(/\D/g,"");
+ if(!$("deliveryRegisterTermsAgree").checked){$("authMessage").textContent="Please read and accept the Delivery Partner Rules & Conditions.";return;}
  if(!name||!/^[6-9]\d{9}$/.test(phone)||!email){$("authMessage").textContent="Enter your name, valid 10-digit mobile and email.";return;}
  $("registerSend").disabled=true;const {error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:true}});
  $("authMessage").textContent=error?error.message:"Registration code sent to your email.";$("registerSend").disabled=false;
 });
 $("registerVerify").addEventListener("click",async()=>{
  const email=$("regEmail").value.trim().toLowerCase(),token=$("regOtp").value.trim(),name=$("regName").value.trim(),phone=$("regPhone").value.replace(/\D/g,"");
+ if(!$("deliveryRegisterTermsAgree").checked){$("authMessage").textContent="Please read and accept the Delivery Partner Rules & Conditions.";return;}
  if(!name||!/^[6-9]\d{9}$/.test(phone)||!/^\d{6}$/.test(token)){$("authMessage").textContent="Check your name, mobile and six-digit code.";return;}
  $("registerVerify").disabled=true;const {data,error}=await sb.auth.verifyOtp({email,token,type:"email"});
  if(error){$("authMessage").textContent=error.message;$("registerVerify").disabled=false;return;}
@@ -24,6 +26,7 @@ $("registerVerify").addEventListener("click",async()=>{
 });
 \n$("sendCode").addEventListener("click",async()=>{
  const email=$("email").value.trim().toLowerCase();
+ if(!$("deliveryTermsAgree").checked){$("authMessage").textContent="Please read and accept the Delivery Partner Rules & Conditions.";return;}
  if(!email){$("authMessage").textContent="Enter your registered email.";return;}
  $("sendCode").disabled=true;
  const {error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:false}});
@@ -32,6 +35,7 @@ $("registerVerify").addEventListener("click",async()=>{
 });
 $("verifyCode").addEventListener("click",async()=>{
  const email=$("email").value.trim().toLowerCase(),token=$("otp").value.trim();
+ if(!$("deliveryTermsAgree").checked){$("authMessage").textContent="Please read and accept the Delivery Partner Rules & Conditions.";return;}
  if(!email||!/^\d{6}$/.test(token)){$("authMessage").textContent="Enter your email and six-digit code.";return;}
  $("verifyCode").disabled=true;
  const {data,error}=await sb.auth.verifyOtp({email,token,type:"email"});
