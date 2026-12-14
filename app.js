@@ -534,18 +534,18 @@ async function getActiveProductIds() {
   if (error) throw error;
 
   const products = data || [];
-  const find = (terms) => products.find(p =>
-    terms.some(term => String(p.color || "").toLowerCase().includes(term)) &&
-    Number(p.size_ml) === 500
+  const findByName = (terms) => products.find(p =>
+    Number(p.size_ml) === 500 &&
+    terms.some(term => String(p.name || "").toLowerCase().includes(term))
   );
 
-  const selected = {
-    toned: find(["red", "toned"]),
-    fullcream: find(["blue", "full", "cream"]),
-    gold: find(["gold"])
+  // Product identity is determined by its name, not packet colour.
+  // The current database records Toned=Blue and Full Cream=Red.
+  return {
+    toned: findByName(["toned"]),
+    fullcream: findByName(["full cream", "full-cream"]),
+    gold: findByName(["gold plus"])
   };
-
-  return selected;
 }
 
 element("reviewOrder").addEventListener("click", async () => {
@@ -612,8 +612,8 @@ element("reviewOrder").addEventListener("click", async () => {
       p_delivery_address: address,
       p_latitude: customerLocation.latitude,
       p_longitude: customerLocation.longitude,
-      p_delivery_instructions: "",
-      p_leave_at_doorstep: false
+      p_delivery_instructions: element("instructions").value.trim() || null,
+      p_leave_at_doorstep: element("doorstep").checked
     });
 
     if (error) throw error;
