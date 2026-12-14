@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#176b43"><title>Delivery Partner | Sangam Milk</title>
+<link rel="stylesheet" href="delivery.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<header><a href="index.html">🥛 Sangam Milk</a><span>Delivery Partner</span></header>
+<main>
+<section class="login panel" id="loginPanel">
+<h1>Delivery partner login</h1><p>Use the email address registered by your administrator.</p>
+<label>Email address<input id="email" type="email" autocomplete="email" placeholder="Your registered email"></label>
+<button id="sendCode">Send login code</button>
+<label>6-digit code<input id="otp" inputmode="numeric" maxlength="6" placeholder="Enter email code"></label>
+<button id="verifyCode">Verify and continue</button>
+<p id="authMessage" class="message">Only approved delivery accounts can access assigned orders.</p>
+</section>
+<section id="dashboard" hidden>
+<div class="welcome"><div><small>DELIVERY DASHBOARD</small><h1 id="personName">Hello</h1><p id="today"></p></div><button class="secondary" id="logout">Log out</button></div>
+<div class="summary"><b id="count">0</b><span>Assigned orders ready / in progress</span><button class="secondary" id="refresh">Refresh</button></div>
+<div id="orders" class="orders"><p>Loading assigned orders…</p></div>
+</section>
+</main>
+<script src="delivery.js"></script>
+</body></html>
