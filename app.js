@@ -661,3 +661,5 @@ async function refreshCustomerExtras(){
 // INITIALISE
 render();
 checkLoginSession();
+window.addEventListener("sangam-app-ready",initAddressMap);
+if(window.L) initAddressMap();
