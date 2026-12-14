@@ -332,7 +332,7 @@
       if (!window.supabase || !window.supabase.createClient) {
         throw new Error("Supabase library did not initialise.");
       }
-      await loadScript("app.js?v=20261212-loginfix2");
+      await loadScript("app.js?v=20261214-checkoutfix1");
     } catch (error) {
       if (status) status.textContent =
         "Login could not start because a required script failed to load. Check your internet connection and refresh. " + error.message;
