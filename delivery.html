@@ -4,6 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#176b43"><title>Delivery Partner | Sangam Milk</title>
 <link rel="stylesheet" href="delivery.css">
+<style>.terms-consent{display:flex;gap:9px;align-items:flex-start;margin:14px 0;font-size:.92rem;line-height:1.5}.terms-consent input{margin-top:5px}.terms-consent a{color:#176b43}</style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -12,10 +13,10 @@
 <section class="login panel" id="loginPanel">
 <h1>Delivery partner access</h1><p>Approved partners can log in. New partners can register; admin approval is required before orders appear.</p><div class="auth-tabs"><button id="showLogin" class="secondary">Login</button><button id="showRegister" class="secondary">Register</button></div><div id="loginFields"><p>Use your registered email address.</p>
 <label>Email address<input id="email" type="email" autocomplete="email" placeholder="Your registered email"></label>
-<button id="sendCode">Send login code</button>
+<label class="terms-consent"><input type="checkbox" id="deliveryTermsAgree"> I have read and agree to the <a href="delivery-terms.html" target="_blank" rel="noopener">Delivery Partner Rules &amp; Conditions</a>.</label><button id="sendCode">Send login code</button>
 <label>6-digit code<input id="otp" inputmode="numeric" maxlength="6" placeholder="Enter email code"></label>
 <button id="verifyCode">Verify and continue</button>
-</div><div id="registerFields" hidden><label>Full name<input id="regName" autocomplete="name" placeholder="Your full name"></label><label>Mobile number<input id="regPhone" inputmode="numeric" maxlength="10" placeholder="10-digit mobile number"></label><label>Email address<input id="regEmail" type="email" autocomplete="email" placeholder="Your email address"></label><button id="registerSend">Send registration code</button><label>6-digit code<input id="regOtp" inputmode="numeric" maxlength="6" placeholder="Enter email code"></label><button id="registerVerify">Submit registration</button></div><p id="authMessage" class="message">Registration requests are reviewed by the administrator.</p>
+</div><div id="registerFields" hidden><label>Full name<input id="regName" autocomplete="name" placeholder="Your full name"></label><label>Mobile number<input id="regPhone" inputmode="numeric" maxlength="10" placeholder="10-digit mobile number"></label><label>Email address<input id="regEmail" type="email" autocomplete="email" placeholder="Your email address"></label><label class="terms-consent"><input type="checkbox" id="deliveryRegisterTermsAgree"> I have read and agree to the <a href="delivery-terms.html" target="_blank" rel="noopener">Delivery Partner Rules &amp; Conditions</a>.</label><button id="registerSend">Send registration code</button><label>6-digit code<input id="regOtp" inputmode="numeric" maxlength="6" placeholder="Enter email code"></label><button id="registerVerify">Submit registration</button></div><p id="authMessage" class="message">Registration requests are reviewed by the administrator.</p>
 </section>
 <section id="dashboard" hidden>
 <div class="welcome"><div><small>DELIVERY DASHBOARD</small><h1 id="personName">Hello</h1><p id="today"></p></div><button class="secondary" id="logout">Log out</button></div>
