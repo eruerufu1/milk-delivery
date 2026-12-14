@@ -458,6 +458,7 @@ async function checkLoginSession() {
   if (currentSession) {
     await loadCustomerProfile();
     await loadWalletBalance();
+    await refreshCustomerExtras();
   }
 }
 
@@ -468,7 +469,7 @@ supabaseClient.auth.onAuthStateChange((_event, session) => {
 
   if (session) {
     // Defer profile loading until after the auth event callback.
-    setTimeout(async () => { await loadCustomerProfile(); await loadWalletBalance(); }, 0);
+    setTimeout(async () => { await loadCustomerProfile(); await loadWalletBalance(); await refreshCustomerExtras(); }, 0);
   }
 });
 
