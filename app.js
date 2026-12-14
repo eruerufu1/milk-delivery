@@ -663,6 +663,66 @@ async function refreshCustomerExtras(){
  try{await loadSavedAddresses();await loadOrderHistory();}catch(e){setStatus("addressStatus","Could not load account details: "+e.message);}
 }
 
+
+// SUBSCRIPTION MANAGEMENT
+async function refreshSubscriptions(){
+ if(!currentSession)return;
+ const {data,error}=await supabaseClient.from("milk_subscriptions").select("id,status,next_delivery_date,address_id,created_at,milk_subscription_items(product_id,quantity,products(name))").eq("user_id",currentSession.user.id).order("created_at",{ascending:false});
+ if(error)throw error;
+ const root=element("subscriptionList");root.innerHTML="";
+ (data||[]).forEach(sub=>{
+  const card=document.createElement("div");card.className="info-card";card.style.margin="10px 0";
+  const h=document.createElement("h3");h.textContent="Subscription #"+sub.id+" · "+sub.status.toUpperCase();
+  const p=document.createElement("p");p.textContent="Next delivery: "+sub.next_delivery_date+" · "+(sub.milk_subscription_items||[]).map(x=>(x.products?.name||"Milk")+" × "+x.quantity).join(", ");
+  card.append(h,p);
+  ["active","paused","stopped"].filter(x=>x!==sub.status).forEach(status=>{
+   const b=document.createElement("button");b.className="outline-button";b.style.margin="4px";b.textContent=status==="active"?"Resume":status==="paused"?"Pause":"Stop";
+   b.addEventListener("click",async()=>{
+    const {error}=await supabaseClient.from("milk_subscriptions").update({status,updated_at:new Date().toISOString()}).eq("id",sub.id).eq("user_id",currentSession.user.id);
+    if(error){setStatus("subscriptionStatus",error.message);return;} await refreshSubscriptions();
+   });card.append(b);
+  });
+  root.append(card);
+ });
+ if(!data?.length)root.textContent="No active or previous subscriptions.";
+}
+async function refreshNotifications(){
+ if(!currentSession)return;
+ const {data,error}=await supabaseClient.from("app_notifications").select("id,title,message,created_at,is_read").eq("user_id",currentSession.user.id).order("created_at",{ascending:false}).limit(30);
+ if(error)throw error;
+ const root=element("notificationList");root.innerHTML="";
+ (data||[]).forEach(n=>{const d=document.createElement("div");d.className="info-card";d.style.margin="8px 0";const h=document.createElement("b");h.textContent=n.title;const p=document.createElement("p");p.textContent=n.message;const small=document.createElement("small");small.textContent=new Date(n.created_at).toLocaleString("en-IN");d.append(h,p,small);root.append(d);});
+ if(!data?.length)root.textContent="No notifications yet.";
+}
+element("createSubscription").addEventListener("click",async()=>{
+ if(!currentSession){setStatus("subscriptionStatus","Login first.");return;}
+ const addressId=Number(element("subAddress").value);
+ const items=[["toned",Number(element("subToned").value)],["fullcream",Number(element("subFullcream").value)],["gold",Number(element("subGold").value)]].filter(x=>x[1]>0);
+ if(!addressId||!items.length||items.some(x=>!Number.isInteger(x[1])||x[1]>100)){setStatus("subscriptionStatus","Choose a saved address and at least one valid daily quantity.");return;}
+ const b=element("createSubscription");b.disabled=true;
+ try{
+  const a=savedAddresses.find(x=>x.id===addressId);if(!a)throw new Error("Address not found.");
+  const d=calculateDistance(16.232291,80.650516,a.latitude,a.longitude);if(d>5)throw new Error("Address is outside the 5 km delivery area.");
+  const {data:sub,error}=await supabaseClient.from("milk_subscriptions").insert({user_id:currentSession.user.id,address_id:addressId,status:"active",delivery_instructions:element("subInstructions").value.trim()||null}).select("id").single();
+  if(error)throw error;
+  const ids=await getActiveProductIds();
+  const rows=items.map(([key,quantity])=>{if(!ids[key])throw new Error("A selected milk variety is unavailable.");return {subscription_id:sub.id,product_id:ids[key].id,quantity};});
+  const {error:itemError}=await supabaseClient.from("milk_subscription_items").insert(rows);
+  if(itemError){await supabaseClient.from("milk_subscriptions").delete().eq("id",sub.id);throw itemError;}
+  setStatus("subscriptionStatus","Daily subscription started. Wallet deduction is processed automatically for the next scheduled delivery.");
+  await refreshSubscriptions();
+ }catch(e){setStatus("subscriptionStatus","Could not start subscription: "+e.message);}
+ finally{b.disabled=false;}
+});
+async function refreshCustomerExtras(){
+ if(!currentSession)return;
+ try{
+  await loadSavedAddresses();await loadOrderHistory();await refreshSubscriptions();await refreshNotifications();
+  const sel=element("subAddress");sel.innerHTML='<option value="">Choose saved address</option>';
+  savedAddresses.forEach(a=>{const o=document.createElement("option");o.value=a.id;o.textContent=a.label+" — "+addressText(a);sel.append(o);});
+ }catch(e){setStatus("addressStatus","Could not load account details: "+e.message);}
+}
+
 // INITIALISE
 render();
 checkLoginSession();
