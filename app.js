@@ -528,7 +528,7 @@ element("submitRecharge").addEventListener("click", async () => {
 async function getActiveProductIds() {
   const { data, error } = await supabaseClient
     .from("products")
-    .select("id, color, size_ml")
+    .select("id, name, color, size_ml")
     .eq("active", true);
 
   if (error) throw error;
@@ -540,7 +540,6 @@ async function getActiveProductIds() {
   );
 
   // Product identity is determined by its name, not packet colour.
-  // The current database records Toned=Blue and Full Cream=Red.
   return {
     toned: findByName(["toned"]),
     fullcream: findByName(["full cream", "full-cream"]),
