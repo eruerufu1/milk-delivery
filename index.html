@@ -29,6 +29,8 @@
     <a href="#wallet">Wallet</a>
     <a href="#login">Login</a>
     <a href="#account">My account</a>
+    <a href="#addressBook">Addresses</a>
+    <a href="#myOrders">My orders</a>
   </nav>
 </header>
 
@@ -274,6 +276,34 @@
     </p>
   </section>
 
+
+<section class="section order-panel" id="addressBook">
+ <div class="section-heading"><div><span class="eyebrow">ADDRESS BOOK</span><h2>Saved delivery locations</h2></div></div>
+ <label class="wide">Choose saved address <select id="savedAddress"><option value="">Select an address</option></select></label>
+ <div class="form-grid" style="margin-top:16px">
+  <label>Address label<input id="addressLabel" placeholder="Home / Office / Parents"></label>
+  <label>Recipient name<input id="addressRecipientName" placeholder="Name at this address"></label>
+  <label>Recipient mobile<input id="addressRecipientPhone" inputmode="numeric" maxlength="10" placeholder="10-digit mobile"></label>
+  <label>House / Door number<input id="addressHouse" placeholder="House number"></label>
+  <label>Street<input id="addressStreet" placeholder="Street"></label>
+  <label>Area<input id="addressArea" placeholder="Area"></label>
+  <label>Landmark<input id="addressLandmark" placeholder="Optional landmark"></label>
+  <div class="wide"><button class="outline-button" id="addressGps" type="button">Use current location for this address</button><small id="addressGpsStatus">GPS location required.</small></div>
+  <div class="wide"><div id="addressMap" style="height:260px;border-radius:12px;border:1px solid #dce6de"></div><small>Or click the map to pin the delivery location.</small></div>
+ </div>
+ <button class="primary-button" id="saveAddress" type="button" style="margin-top:16px">Save address</button>
+ <p class="notice" id="addressStatus">Login to manage saved addresses.</p>
+</section>
+<section class="section order-panel" id="recipientPanel">
+ <div class="section-heading"><div><span class="eyebrow">CHECKOUT</span><h2>Who is receiving this order?</h2></div></div>
+ <label>Delivery for<select id="orderFor"><option value="self">For myself</option><option value="someone_else">For someone else</option></select></label>
+ <div class="form-grid" id="otherRecipient" hidden style="margin-top:14px">
+  <label>Recipient name<input id="checkoutRecipientName" placeholder="Recipient full name"></label>
+  <label>Recipient mobile<input id="checkoutRecipientPhone" maxlength="10" inputmode="numeric" placeholder="10-digit mobile"></label>
+ </div>
+</section>
+<section class="section order-panel" id="myOrders"><span class="eyebrow">ORDER HISTORY</span><h2>My orders</h2><div id="ordersList">Login to see your orders.</div></section>
+
   <section class="section policy-strip">
     <div>
       <b>Order cutoff: 10:00 PM</b>
@@ -332,7 +362,7 @@
       if (!window.supabase || !window.supabase.createClient) {
         throw new Error("Supabase library did not initialise.");
       }
-      await loadScript("app.js?v=20261214-checkoutfix1");
+      await loadScript("app.js?v=20261214-addressbook1");
     } catch (error) {
       if (status) status.textContent =
         "Login could not start because a required script failed to load. Check your internet connection and refresh. " + error.message;
