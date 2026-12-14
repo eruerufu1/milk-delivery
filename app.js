@@ -34,6 +34,7 @@ const DELIVERY_RADIUS_KM = 5;
 let customerLocation = null;
 let deliveryDistance = null;
 let currentSession = null;
+let authMode = "signup";
 
 // ELEMENT HELPER
 function element(id) {
@@ -174,6 +175,10 @@ element("gpsButton").addEventListener("click", () => {
   );
 });
 
+
+element("signupMode").addEventListener("click",()=>{authMode="signup";setStatus("authModeNote","First-time signup: verify your email, then complete your customer details and first delivery address.");element("sendOtp").textContent="Send signup OTP";element("verifyOtp").textContent="Verify and continue signup";});
+element("loginMode").addEventListener("click",()=>{authMode="login";setStatus("authModeNote","Returning customer: enter your registered email and verify the login code.");element("sendOtp").textContent="Send login OTP";element("verifyOtp").textContent="Verify OTP and login";});
+
 // SEND EMAIL OTP
 element("sendOtp").addEventListener("click", async () => {
   const email = element("loginEmail").value.trim();
@@ -185,13 +190,13 @@ element("sendOtp").addEventListener("click", async () => {
   }
 
   button.disabled = true;
-  setStatus("loginStatus", "Sending login code...");
+  setStatus("loginStatus", authMode === "signup" ? "Sending signup verification code..." : "Sending login code...");
 
   try {
     const { error } = await supabaseClient.auth.signInWithOtp({
       email,
       options: {
-        shouldCreateUser: true
+        shouldCreateUser: authMode === "signup"
       }
     });
 
@@ -199,7 +204,7 @@ element("sendOtp").addEventListener("click", async () => {
 
     setStatus(
       "loginStatus",
-      "Six-digit OTP sent. Check your email and spam folder."
+      authMode === "signup" ? "Verification code sent. Verify your email, then complete your customer details and save your first address." : "Login code sent. Check your email and spam folder."
     );
   } catch (error) {
     setStatus("loginStatus", "Could not send OTP: " + error.message);
