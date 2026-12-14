@@ -3,7 +3,26 @@ const SUPABASE_KEY="sb_publishable_n-D1E4fsXMkp4HkotwVheQ_X1Mtgzhg";
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
 let session=null;
-$("sendCode").addEventListener("click",async()=>{
+
+function showAuth(mode){$("loginFields").hidden=mode!=="login";$("registerFields").hidden=mode!=="register";$("authMessage").textContent=mode==="register"?"Register with your name, mobile and email. Admin approval is required.":"Log in with your approved delivery email.";}
+$("showLogin").addEventListener("click",()=>showAuth("login"));
+$("showRegister").addEventListener("click",()=>showAuth("register"));
+$("registerSend").addEventListener("click",async()=>{
+ const email=$("regEmail").value.trim().toLowerCase(),name=$("regName").value.trim(),phone=$("regPhone").value.replace(/\D/g,"");
+ if(!name||!/^[6-9]\d{9}$/.test(phone)||!email){$("authMessage").textContent="Enter your name, valid 10-digit mobile and email.";return;}
+ $("registerSend").disabled=true;const {error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:true}});
+ $("authMessage").textContent=error?error.message:"Registration code sent to your email.";$("registerSend").disabled=false;
+});
+$("registerVerify").addEventListener("click",async()=>{
+ const email=$("regEmail").value.trim().toLowerCase(),token=$("regOtp").value.trim(),name=$("regName").value.trim(),phone=$("regPhone").value.replace(/\D/g,"");
+ if(!name||!/^[6-9]\d{9}$/.test(phone)||!/^\d{6}$/.test(token)){$("authMessage").textContent="Check your name, mobile and six-digit code.";return;}
+ $("registerVerify").disabled=true;const {data,error}=await sb.auth.verifyOtp({email,token,type:"email"});
+ if(error){$("authMessage").textContent=error.message;$("registerVerify").disabled=false;return;}
+ const {error:requestError}=await sb.from("delivery_signup_requests").insert({user_id:data.user.id,full_name:name,phone,status:"pending"});
+ if(requestError){$("authMessage").textContent=requestError.code==="23505"?"A registration request already exists. Contact admin.":requestError.message;return;}
+ await sb.auth.signOut();session=null;showAuth("login");$("authMessage").textContent="Registration submitted. Admin approval is pending. Log in after approval.";
+});
+\n$("sendCode").addEventListener("click",async()=>{
  const email=$("email").value.trim().toLowerCase();
  if(!email){$("authMessage").textContent="Enter your registered email.";return;}
  $("sendCode").disabled=true;
