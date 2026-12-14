@@ -514,8 +514,8 @@ element("submitRecharge").addEventListener("click", async () => {
     setStatus("rechargeStatus", "Minimum recharge is ₹100. Enter an amount between ₹100 and ₹10,000.");
     return;
   }
-  if (reference.length < 6 || reference.length > 80) {
-    setStatus("rechargeStatus", "Enter the UPI transaction reference (at least 6 characters).");
+  if (!/^\\d{12}$/.test(reference)) {
+    setStatus("rechargeStatus", "Enter the valid 12-digit UPI UTR / RRN shown in your payment app.");
     return;
   }
   const button = element("submitRecharge");
