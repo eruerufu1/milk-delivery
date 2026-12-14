@@ -33,6 +33,7 @@
     <a href="#account">My account</a>
     <a href="#addressBook">Addresses</a>
     <a href="#myOrders">My orders</a>
+    <a href="#subscriptions">Subscription</a>
   </nav>
 </header>
 
@@ -308,7 +309,24 @@
 </section>
 <section class="section order-panel" id="myOrders"><span class="eyebrow">ORDER HISTORY</span><h2>My orders</h2><div id="ordersList">Login to see your orders.</div></section>
 
-  <section class="section policy-strip">
+  
+<section class="section order-panel" id="subscriptions">
+ <span class="eyebrow">DAILY MORNING DELIVERY</span><h2>Milk subscription</h2>
+ <p>Choose your daily packets once. Your wallet is charged automatically before each delivery.</p>
+ <div class="form-grid">
+  <label>Toned Milk · ₹28<input id="subToned" type="number" min="0" max="100" value="0"></label>
+  <label>Full Cream · ₹35<input id="subFullcream" type="number" min="0" max="100" value="0"></label>
+  <label>Gold Plus · ₹39<input id="subGold" type="number" min="0" max="100" value="0"></label>
+  <label>Delivery address<select id="subAddress"><option value="">Choose saved address</option></select></label>
+  <label class="wide">Instructions<textarea id="subInstructions" rows="2" placeholder="Optional delivery instructions"></textarea></label>
+ </div>
+ <button class="primary-button" id="createSubscription" type="button">Start daily subscription</button>
+ <div id="subscriptionList" style="margin-top:18px">Login to manage subscriptions.</div>
+ <p class="notice" id="subscriptionStatus">Daily wallet deduction; insufficient balance skips that day's delivery.</p>
+</section>
+<section class="section order-panel" id="notifications"><span class="eyebrow">UPDATES</span><h2>Notifications</h2><div id="notificationList">Login to view notifications.</div></section>
+
+<section class="section policy-strip">
     <div>
       <b>Order cutoff: 10:00 PM</b>
       <span>Place next-morning orders before 10:00 PM. Late orders may not be accepted.</span>
@@ -366,7 +384,7 @@
       if (!window.supabase || !window.supabase.createClient) {
         throw new Error("Supabase library did not initialise.");
       }
-      await loadScript("app.js?v=20261214-authmode1");
+      await loadScript("app.js?v=20261214-subscriptions1");
       window.dispatchEvent(new Event("sangam-app-ready"));
     } catch (error) {
       if (status) status.textContent =
