@@ -18,3 +18,5 @@
 .call-button{background:var(--green);color:#fff}
 footer a{color:var(--green);font-weight:700;text-decoration:underline}
 @media(max-width:700px){.support-section{align-items:flex-start;flex-direction:column;padding:30px 20px}.support-actions{width:100%}.support-button{flex:1}}
+
+.order-confirmed{margin-top:24px;padding:28px;border:2px solid #176b43;background:#eaf4ed;color:#104b31;text-align:center;border-radius:16px;font-size:16px}.order-confirmed strong{display:block;font-size:22px;letter-spacing:1px}.confirmed-number{font-size:34px;font-weight:800;margin:14px 0}.order-confirmed p{font-size:15px;margin:8px 0}#addressBook,#recipientPanel,#myOrders{scroll-margin-top:90px}#savedAddress{padding:12px;border:1px solid #dce6de;border-radius:8px;width:100%;margin-top:8px}#otherRecipient[hidden]{display:none}
