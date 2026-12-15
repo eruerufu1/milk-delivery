@@ -399,7 +399,7 @@
       if (!window.supabase || !window.supabase.createClient) {
         throw new Error("Supabase library did not initialise.");
       }
-      await loadScript("app.js?v=20261215-dailycap3");
+      await loadScript("app.js?v=20261215-dailycap4");
       window.dispatchEvent(new Event("sangam-app-ready"));
     } catch (error) {
       if (status) status.textContent =
