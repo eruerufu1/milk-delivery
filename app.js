@@ -67,7 +67,7 @@ function render() {
       limitInfo.textContent = "Daily limit: 15 packets total, maximum 5 of each variety. Checking today's usage…";
     } else {
       const remaining = Math.max(0, 15 - dailyOrderUsage.total - totalQuantity);
-      limitInfo.textContent = `Daily limit: 15 total · 5 per variety. Used today: ${dailyOrderUsage.total}/15. In cart: ${totalQuantity}. Remaining today: ${remaining}.`;
+      limitInfo.textContent = `Daily limit: 15 total · 5 per variety. Used today: ${dailyOrderUsage.total}/15 (Toned ${dailyOrderUsage.toned}/5, Full Cream ${dailyOrderUsage.fullcream}/5, Gold ${dailyOrderUsage.gold}/5). In cart: ${totalQuantity}. Remaining today: ${remaining}.`;
     }
   }
   const cartTotal = Object.entries(quantities).reduce((sum, [key, qty]) => sum + prices[key] * qty, 0);
