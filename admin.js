@@ -28,10 +28,14 @@ async function checkGoogleAdsAccount(){
    body:{},
    headers:{Authorization:"Bearer "+currentSession.access_token}
   });
-  if(error)throw new Error(error.message||"Account check request failed.");
-  if(!data?.success)throw new Error(data?.error||"Google Ads account check failed.");
-  const a=data.account||{};
-  output.innerHTML="<strong>Connected successfully</strong><br>Account: "+esc(a.descriptiveName||a.name||"Google Ads account")+"<br>Customer ID: "+esc(a.customerId||a.id||"490-658-2072")+"<br>Currency: "+esc(a.currencyCode||"—")+"<br>Time zone: "+esc(a.timeZone||"—")+"<br>Status: "+esc(a.status||"—")+"<br><span class='admin-muted'>Read-only verification. No campaign was created or changed.</span>";
+  if(error){
+   let detail=error.message||"Account check request failed.";
+   try{if(error.context){const body=await error.context.json();detail=body.error||body.message||detail;}}catch{}
+   throw new Error(detail);
+  }
+  if(!data?.ok)throw new Error(data?.error||"Google Ads account check failed.");
+  const a=data.customer||{};
+  output.innerHTML="<strong>Connected successfully</strong><br>Account: "+esc(a.descriptiveName||a.descriptive_name||"Google Ads account")+"<br>Customer ID: "+esc(data.customer_id||a.id||"490-658-2072")+"<br>Currency: "+esc(a.currencyCode||a.currency_code||"—")+"<br>Time zone: "+esc(a.timeZone||a.time_zone||"—")+"<br>Status: "+esc(a.status||"—")+"<br><span class='admin-muted'>Read-only verification. No campaign was created or changed.</span>";
  }catch(e){output.textContent="Account check failed: "+e.message;}
  finally{button.disabled=false;}
 }
