@@ -818,7 +818,8 @@ element("createSubscription").addEventListener("click",async()=>{
  if(!currentSession){setStatus("subscriptionStatus","Login first.");return;}
  const addressId=Number(element("subAddress").value);
  const items=[["toned",Number(element("subToned").value)],["fullcream",Number(element("subFullcream").value)],["gold",Number(element("subGold").value)]].filter(x=>x[1]>0);
- if(!addressId||!items.length||items.some(x=>!Number.isInteger(x[1])||x[1]>100)){setStatus("subscriptionStatus","Choose a saved address and at least one valid daily quantity.");return;}
+ const subscriptionTotal=items.reduce((sum,x)=>sum+x[1],0);
+ if(!addressId||!items.length||items.some(x=>!Number.isInteger(x[1])||x[1]>5)||subscriptionTotal>15){setStatus("subscriptionStatus","Daily limit: maximum 5 packets of each variety and 15 packets total.");return;}
  const b=element("createSubscription");b.disabled=true;
  try{
   const a=savedAddresses.find(x=>x.id===addressId);if(!a)throw new Error("Address not found.");
