@@ -284,6 +284,7 @@
         <div class="cart-value-line">Cart total: <strong id="cartTotal">₹0.00</strong></div>
         <small id="cartWalletCheck">Login to compare your wallet balance with this order.</small>
         <small id="cartBalanceLine">Wallet balance: Login to view</small>
+        <small id="dailyLimitInfo">Daily limit: maximum 15 packets total per customer, with 5 packets per milk variety.</small>
       </div>
       <button class="primary-button" id="reviewOrder" type="button">Review order</button>
     </div>
@@ -397,7 +398,7 @@
       if (!window.supabase || !window.supabase.createClient) {
         throw new Error("Supabase library did not initialise.");
       }
-      await loadScript("app.js?v=20261214-subscriptions1");
+      await loadScript("app.js?v=20261215-dailycap1");
       window.dispatchEvent(new Event("sangam-app-ready"));
     } catch (error) {
       if (status) status.textContent =
