@@ -35,6 +35,7 @@ let customerLocation = null;
 let deliveryDistance = null;
 let currentSession = null;
 let currentWalletBalance = null;
+let dailyOrderUsage = null;
 let authMode = "signup";
 
 // ELEMENT HELPER
@@ -58,6 +59,17 @@ function render() {
   }
 
   element("totalQty").textContent = totalQuantity;
+  const limitInfo = element("dailyLimitInfo");
+  if (limitInfo) {
+    if (!currentSession) {
+      limitInfo.textContent = "Daily limit: 15 packets total, maximum 5 of each variety. Log in to check today's usage.";
+    } else if (!dailyOrderUsage) {
+      limitInfo.textContent = "Daily limit: 15 packets total, maximum 5 of each variety. Checking today's usage…";
+    } else {
+      const remaining = Math.max(0, 15 - dailyOrderUsage.total - totalQuantity);
+      limitInfo.textContent = `Daily limit: 15 total · 5 per variety. Used today: ${dailyOrderUsage.total}/15. In cart: ${totalQuantity}. Remaining today: ${remaining}.`;
+    }
+  }
   const cartTotal = Object.entries(quantities).reduce((sum, [key, qty]) => sum + prices[key] * qty, 0);
   element("cartTotal").textContent = "₹" + cartTotal.toFixed(2);
   if (currentWalletBalance === null) {
@@ -76,13 +88,33 @@ function render() {
 
 // CART BUTTONS
 document.querySelectorAll("[data-plus]").forEach(button => {
-  button.addEventListener("click", () => {
+  button.addEventListener("click", async () => {
     const key = button.dataset.plus;
+    if (!(key in quantities)) return;
 
-    if (key in quantities) {
-      quantities[key]++;
-      render();
+    if (currentSession && !dailyOrderUsage) {
+      try {
+        await loadDailyOrderUsage();
+      } catch (error) {
+        setStatus("orderNotice", "Today's limit will be checked securely at checkout.");
+      }
     }
+
+    const usedForVariety = dailyOrderUsage?.[key] || 0;
+    const usedTotal = dailyOrderUsage?.total || 0;
+    const cartTotal = Object.values(quantities).reduce((sum, qty) => sum + qty, 0);
+
+    if (usedForVariety + quantities[key] >= 5) {
+      setStatus("orderNotice", "Daily limit reached: maximum 5 packets of this milk variety per customer.");
+      return;
+    }
+    if (usedTotal + cartTotal >= 15) {
+      setStatus("orderNotice", "Daily limit reached: maximum 15 packets total per customer.");
+      return;
+    }
+
+    quantities[key]++;
+    render();
   });
 });
 
@@ -445,6 +477,7 @@ element("logoutButton").addEventListener("click", async () => {
   }
 
   currentSession = null;
+  dailyOrderUsage = null;
   element("walletActions").hidden = true;
   customerLocation = null;
   deliveryDistance = null;
@@ -582,6 +615,58 @@ async function getActiveProductIds() {
   };
 }
 
+// DAILY CUSTOMER PACKET LIMITS (Asia/Kolkata calendar day)
+async function loadDailyOrderUsage(productIds = null) {
+  if (!currentSession) {
+    dailyOrderUsage = { toned: 0, fullcream: 0, gold: 0, total: 0 };
+    render();
+    return dailyOrderUsage;
+  }
+
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Kolkata",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+  }).formatToParts(new Date());
+  const part = type => parts.find(x => x.type === type)?.value;
+  const indiaDate = `${part("year")}-${part("month")}-${part("day")}`;
+  const dayStart = new Date(`${indiaDate}T00:00:00+05:30`);
+  const dayEnd = new Date(dayStart.getTime() + 24 * 60 * 60 * 1000);
+
+  const [{ data, error }, ids] = await Promise.all([
+    supabaseClient
+      .from("orders")
+      .select("id,order_items(product_id,quantity)")
+      .eq("user_id", currentSession.user.id)
+      .gte("created_at", dayStart.toISOString())
+      .lt("created_at", dayEnd.toISOString())
+      .neq("status", "cancelled"),
+    productIds ? Promise.resolve(productIds) : getActiveProductIds()
+  ]);
+
+  if (error) throw error;
+
+  const keyByProductId = new Map([
+    ["toned", ids.toned?.id],
+    ["fullcream", ids.fullcream?.id],
+    ["gold", ids.gold?.id]
+  ].filter(([, id]) => id != null).map(([key, id]) => [String(id), key]));
+
+  dailyOrderUsage = { toned: 0, fullcream: 0, gold: 0, total: 0 };
+  (data || []).forEach(order => {
+    (order.order_items || []).forEach(item => {
+      const quantity = Number(item.quantity || 0);
+      dailyOrderUsage.total += quantity;
+      const key = keyByProductId.get(String(item.product_id));
+      if (key) dailyOrderUsage[key] += quantity;
+    });
+  });
+
+  render();
+  return dailyOrderUsage;
+}
+
 // MULTI-ADDRESS BOOK, RECIPIENT CHECKOUT AND ORDER HISTORY
 let addressLocation = null;
 let savedAddresses = [];
@@ -660,11 +745,17 @@ element("reviewOrder").addEventListener("click",async()=>{
  if(recipient==="someone_else"&&(!recipientName||!/^([6-9]\d{9})$/.test(recipientPhone))){note.textContent="Enter recipient name and valid 10-digit mobile.";return;}
  const button=element("reviewOrder");button.disabled=true;note.textContent="Checking cart and wallet…";
  try{
-  const ids=await getActiveProductIds();const items=[];
+  const ids=await getActiveProductIds();
+  await loadDailyOrderUsage(ids);
+  for(const key of ["toned","fullcream","gold"]){
+    if((dailyOrderUsage[key]||0)+quantities[key]>5) throw new Error("Daily limit reached: maximum 5 packets of "+key+" per customer per day.");
+  }
+  if(dailyOrderUsage.total+totalQuantity>15) throw new Error("Daily limit reached: maximum 15 packets total per customer per day.");
+  const items=[];
   for(const key of ["toned","fullcream","gold"]){if(quantities[key]>0){if(!ids[key])throw new Error("Selected milk variety is unavailable.");items.push({product_id:ids[key].id,quantity:quantities[key]});}}
   const {data,error}=await supabaseClient.rpc("place_milk_order_v2",{p_items:items,p_address_id:addr.id,p_order_for:recipient,p_recipient_name:recipientName,p_recipient_phone:recipientPhone,p_delivery_instructions:element("instructions").value.trim()||null,p_leave_at_doorstep:element("doorstep").checked});
   if(error)throw error;
-  Object.keys(quantities).forEach(k=>quantities[k]=0);render();await loadWalletBalance();await loadOrderHistory();
+  Object.keys(quantities).forEach(k=>quantities[k]=0);render();await loadDailyOrderUsage(ids);await loadWalletBalance();await loadOrderHistory();
   note.textContent="";note.className="notice order-confirmed";
   note.innerHTML="";
   const title=document.createElement("strong");title.textContent="ORDER CONFIRMED";
@@ -746,7 +837,7 @@ element("createSubscription").addEventListener("click",async()=>{
 async function refreshCustomerExtras(){
  if(!currentSession)return;
  try{
-  await loadSavedAddresses();await loadOrderHistory();await refreshSubscriptions();await refreshNotifications();
+  await loadSavedAddresses();await loadOrderHistory();await loadDailyOrderUsage();await refreshSubscriptions();await refreshNotifications();
   const sel=element("subAddress");sel.innerHTML='<option value="">Choose saved address</option>';
   savedAddresses.forEach(a=>{const o=document.createElement("option");o.value=a.id;o.textContent=a.label+" — "+addressText(a);sel.append(o);});
  }catch(e){setStatus("addressStatus","Could not load account details: "+e.message);}
