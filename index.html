@@ -326,10 +326,11 @@
 <section class="section order-panel" id="subscriptions">
  <span class="eyebrow">DAILY MORNING DELIVERY</span><h2>Milk subscription</h2>
  <p>Choose your daily packets once. Your wallet is charged automatically before each delivery.</p>
+ <p class="notice">Daily limit: 15 packets total across one-time orders and active subscriptions, with no more than 5 of each variety.</p>
  <div class="form-grid">
-  <label>Toned Milk · ₹28<input id="subToned" type="number" min="0" max="100" value="0"></label>
-  <label>Full Cream · ₹35<input id="subFullcream" type="number" min="0" max="100" value="0"></label>
-  <label>Gold Plus · ₹39<input id="subGold" type="number" min="0" max="100" value="0"></label>
+  <label>Toned Milk · ₹28<input id="subToned" type="number" min="0" max="5" value="0"></label>
+  <label>Full Cream · ₹35<input id="subFullcream" type="number" min="0" max="5" value="0"></label>
+  <label>Gold Plus · ₹39<input id="subGold" type="number" min="0" max="5" value="0"></label>
   <label>Delivery address<select id="subAddress"><option value="">Choose saved address</option></select></label>
   <label class="wide">Instructions<textarea id="subInstructions" rows="2" placeholder="Optional delivery instructions"></textarea></label>
  </div>
@@ -398,7 +399,7 @@
       if (!window.supabase || !window.supabase.createClient) {
         throw new Error("Supabase library did not initialise.");
       }
-      await loadScript("app.js?v=20261215-dailycap1");
+      await loadScript("app.js?v=20261215-dailycap2");
       window.dispatchEvent(new Event("sangam-app-ready"));
     } catch (error) {
       if (status) status.textContent =
