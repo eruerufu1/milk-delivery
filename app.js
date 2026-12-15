@@ -67,7 +67,7 @@ function render() {
       limitInfo.textContent = "Daily limit: 15 packets total, maximum 5 of each variety. Checking today's usage…";
     } else {
       const remaining = Math.max(0, 15 - dailyOrderUsage.total - totalQuantity);
-      limitInfo.textContent = `Daily limit: 15 total · 5 per variety. Used today: ${dailyOrderUsage.total}/15 (Toned ${dailyOrderUsage.toned}/5, Full Cream ${dailyOrderUsage.fullcream}/5, Gold ${dailyOrderUsage.gold}/5). In cart: ${totalQuantity}. Remaining today: ${remaining}.`;
+      limitInfo.textContent = `Daily limit: 15 total · 5 per variety. Used or reserved today: ${dailyOrderUsage.total}/15 (Toned ${dailyOrderUsage.toned}/5, Full Cream ${dailyOrderUsage.fullcream}/5, Gold ${dailyOrderUsage.gold}/5). In cart: ${totalQuantity}. Remaining today: ${remaining}.`;
     }
   }
   const cartTotal = Object.entries(quantities).reduce((sum, [key, qty]) => sum + prices[key] * qty, 0);
@@ -633,8 +633,15 @@ async function loadDailyOrderUsage(productIds = null) {
   const indiaDate = `${part("year")}-${part("month")}-${part("day")}`;
   const dayStart = new Date(`${indiaDate}T00:00:00+05:30`);
   const dayEnd = new Date(dayStart.getTime() + 24 * 60 * 60 * 1000);
+  const deliveryDateParts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Kolkata",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+  }).formatToParts(dayEnd);
+  const deliveryDate = `${deliveryDateParts.find(x => x.type === "year")?.value}-${deliveryDateParts.find(x => x.type === "month")?.value}-${deliveryDateParts.find(x => x.type === "day")?.value}`;
 
-  const [{ data, error }, ids] = await Promise.all([
+  const [{ data: orders, error: orderError }, { data: subscriptions, error: subscriptionError }, ids] = await Promise.all([
     supabaseClient
       .from("orders")
       .select("id,order_items(product_id,quantity)")
@@ -642,10 +649,17 @@ async function loadDailyOrderUsage(productIds = null) {
       .gte("created_at", dayStart.toISOString())
       .lt("created_at", dayEnd.toISOString())
       .neq("status", "cancelled"),
+    supabaseClient
+      .from("milk_subscriptions")
+      .select("id,milk_subscription_items(product_id,quantity)")
+      .eq("user_id", currentSession.user.id)
+      .eq("status", "active")
+      .lte("next_delivery_date", deliveryDate),
     productIds ? Promise.resolve(productIds) : getActiveProductIds()
   ]);
 
-  if (error) throw error;
+  if (orderError) throw orderError;
+  if (subscriptionError) throw subscriptionError;
 
   const keyByProductId = new Map([
     ["toned", ids.toned?.id],
@@ -654,8 +668,16 @@ async function loadDailyOrderUsage(productIds = null) {
   ].filter(([, id]) => id != null).map(([key, id]) => [String(id), key]));
 
   dailyOrderUsage = { toned: 0, fullcream: 0, gold: 0, total: 0 };
-  (data || []).forEach(order => {
+  (orders || []).forEach(order => {
     (order.order_items || []).forEach(item => {
+      const quantity = Number(item.quantity || 0);
+      dailyOrderUsage.total += quantity;
+      const key = keyByProductId.get(String(item.product_id));
+      if (key) dailyOrderUsage[key] += quantity;
+    });
+  });
+  (subscriptions || []).forEach(subscription => {
+    (subscription.milk_subscription_items || []).forEach(item => {
       const quantity = Number(item.quantity || 0);
       dailyOrderUsage.total += quantity;
       const key = keyByProductId.get(String(item.product_id));
