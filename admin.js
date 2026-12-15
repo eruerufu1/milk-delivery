@@ -6,7 +6,36 @@ const $ = id => document.getElementById(id);
 let session = null;
 const esc = value => String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 const status = message => $("adminStatus").textContent = message;
-function showDashboard(show){$("loginPanel").classList.toggle("admin-hidden",show);$("dashboard").classList.toggle("admin-hidden",!show);$("refreshBtn").classList.toggle("admin-hidden",!show);}
+function showDashboard(show){$("loginPanel").classList.toggle("admin-hidden",show);$("dashboard").classList.toggle("admin-hidden",!show);$("refreshBtn").classList.toggle("admin-hidden",!show);if(show)ensureGoogleAdsPanel();}
+function ensureGoogleAdsPanel(){
+ if($("googleAdsCheckPanel")) return;
+ const panel=document.createElement("section");
+ panel.id="googleAdsCheckPanel";
+ panel.className="admin-card";
+ panel.style.marginTop="18px";
+ panel.innerHTML='<h2>Google Ads connection</h2><p class="admin-muted">Read-only check of the connected Google Ads account. This will not create or change campaigns.</p><button id="googleAdsCheckBtn" class="primary-button">Check Google Ads account</button><p id="googleAdsResult" class="admin-muted" aria-live="polite">Not checked yet.</p>';
+ $("dashboard").insertBefore(panel,$("dashboard").querySelector(".admin-grid"));
+ $("googleAdsCheckBtn").addEventListener("click",checkGoogleAdsAccount);
+}
+async function checkGoogleAdsAccount(){
+ const button=$("googleAdsCheckBtn"), output=$("googleAdsResult");
+ button.disabled=true;output.textContent="Checking secure connection…";
+ try{
+  const {data:{session:currentSession},error:sessionError}=await db.auth.getSession();
+  if(sessionError)throw sessionError;
+  if(!currentSession?.access_token)throw new Error("Admin session expired. Please log in again.");
+  const {data,error}=await db.functions.invoke("google-ads-account-check",{
+   body:{},
+   headers:{Authorization:"Bearer "+currentSession.access_token}
+  });
+  if(error)throw new Error(error.message||"Account check request failed.");
+  if(!data?.success)throw new Error(data?.error||"Google Ads account check failed.");
+  const a=data.account||{};
+  output.innerHTML="<strong>Connected successfully</strong><br>Account: "+esc(a.descriptiveName||a.name||"Google Ads account")+"<br>Customer ID: "+esc(a.customerId||a.id||"490-658-2072")+"<br>Currency: "+esc(a.currencyCode||"—")+"<br>Time zone: "+esc(a.timeZone||"—")+"<br>Status: "+esc(a.status||"—")+"<br><span class='admin-muted'>Read-only verification. No campaign was created or changed.</span>";
+ }catch(e){output.textContent="Account check failed: "+e.message;}
+ finally{button.disabled=false;}
+}
+
 async function verifyAdmin(){
  const {data,error}=await db.rpc("is_admin");
  if(error) throw error;
