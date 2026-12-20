@@ -1,4 +1,6 @@
 User-agent: *
 Allow: /
 Disallow: /delivery.html
-Sitemap: https://www.milkdelivery.in/sitemap.xml
+Disallow: /delivery-terms.html
+
+Sitemap: https://milkdelivery.in/sitemap.xml
