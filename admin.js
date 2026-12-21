@@ -1,4 +1,4 @@
-// Sangam Milk Delivery admin dashboard
+// Tenali Fresh Milk Delivery admin dashboard
 const SUPABASE_URL = "https://psggjilnewuazegmowol.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_n-D1E4fsXMkp4HkotwVheQ_X1Mtgzhg";
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
