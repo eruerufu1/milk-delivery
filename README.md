@@ -1,6 +1,6 @@
 # Milkdelivery website starter
 
-This is the first front-end starter for the Tenali Fresh Milk Delivery website.
+This is the first front-end starter for the Tenali Tenali Fresh Milk Delivery website.
 
 ## Files
 - `index.html` – customer website
