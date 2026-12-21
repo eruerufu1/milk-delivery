@@ -78,7 +78,7 @@
 
       <article class="product-card">
         <div class="packet-photo">
-          <img src="https://cdn.grofers.com/cdn-cgi/image/f%3Dauto%2Cfit%3Dscale-down%2Cq%3D70%2Cmetadata%3Dnone%2Cw%3D1080/da/cms-assets/cms/product/5d904fbb-f1f2-4691-836a-4f20e9e43c50.png" alt="Sangam toned milk 500 ml">
+          <div class="packet-art packet-art-blue" role="img" aria-label="Blue packet illustration for toned milk"><span>BLUE</span><strong>TONED</strong><small>MILK · 500 ML</small></div>
         </div>
         <div class="product-info">
           <span class="product-tag blue-tag">BLUE PACKET</span>
@@ -97,7 +97,7 @@
 
       <article class="product-card">
         <div class="packet-photo">
-          <img src="https://cdn.grofers.com/cdn-cgi/image/f%3Dauto%2Cfit%3Dscale-down%2Cq%3D70%2Cmetadata%3Dnone%2Cw%3D1080/da/cms-assets/cms/product/d6b08974-1f5c-4cb3-b903-96f21c0b76b4.png?bg_token=color.background.quaternary" alt="Sangam full cream milk 500 ml">
+          <div class="packet-art packet-art-red" role="img" aria-label="Red packet illustration for full cream milk"><span>RED</span><strong>FULL CREAM</strong><small>MILK · 500 ML</small></div>
         </div>
         <div class="product-info">
           <span class="product-tag red-tag">RED PACKET</span>
@@ -116,7 +116,7 @@
 
       <article class="product-card">
         <div class="packet-photo">
-          <img src="https://instamart-media-assets.swiggy.com/swiggy/image/upload/fl_lossy%2Cf_auto%2Cq_auto%2Cw_1200%2Ch_630/NI_CATALOG/IMAGES/ciw/2025/12/17/fd16a29d-ee8b-4271-935d-d9573595d74c_9FO13CMFOX_MN_16122025.png" alt="Sangam Gold Plus milk 500 ml">
+          <div class="packet-art packet-art-gold" role="img" aria-label="Gold packet illustration for Gold Plus milk"><span>GOLD</span><strong>GOLD PLUS</strong><small>MILK · 500 ML</small></div>
         </div>
         <div class="product-info">
           <span class="product-tag gold-tag">GOLD PACKET</span>
@@ -368,12 +368,13 @@
   </section>
 </main>
 
+<div class="mobile-order-bar" id="mobileOrderBar"><div><small>YOUR CART</small><strong id="mobileCartTotal">₹0.00</strong><span><b id="mobileCartQty">0</b> packets selected</span></div><button type="button" id="mobileOrderButton">Order now <span>→</span></button></div>
+
 <footer>
   <b>Sangam Milk Delivery</b>
   <span><a href="terms.html">Terms &amp; Conditions</a> · <a href="privacy.html">Privacy Policy</a></span>
   <span>Fresh Sangam Milk for your morning routine.</span>
   <span>Support: <a href="https://wa.me/919110310684" target="_blank" rel="noopener">WhatsApp</a> · <a href="tel:+919110310684">Call 9110310684</a></span>
-  <small>Product photos are illustrative. Confirm packet design before launch.</small>
 </footer>
 
 
@@ -408,6 +409,15 @@
     }
   }
   startApp();
+})();
+</script>
+<script>
+(function(){
+ const total=document.getElementById("cartTotal"), qty=document.getElementById("totalQty");
+ const barTotal=document.getElementById("mobileCartTotal"), barQty=document.getElementById("mobileCartQty");
+ function sync(){ if(total) barTotal.textContent=total.textContent; if(qty) barQty.textContent=qty.textContent; }
+ if(total&&qty){new MutationObserver(sync).observe(total,{childList:true,subtree:true,characterData:true});new MutationObserver(sync).observe(qty,{childList:true,subtree:true,characterData:true});sync();}
+ document.getElementById("mobileOrderButton").addEventListener("click",function(){document.getElementById("account").scrollIntoView({behavior:"smooth"});document.getElementById("reviewOrder").click();});
 })();
 </script>
 </body>
