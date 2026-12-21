@@ -1,5 +1,5 @@
 
-// SANGAM MILK DELIVERY - TENALI
+// FRESH MILK DELIVERY - TENALI
 
 // SUPABASE CONNECTION
 const SUPABASE_URL = "https://psggjilnewuazegmowol.supabase.co";
@@ -869,5 +869,5 @@ async function refreshCustomerExtras(){
 // INITIALISE
 render();
 checkLoginSession();
-window.addEventListener("sangam-app-ready",initAddressMap);
+window.addEventListener("tenali-fresh-milk-app-ready",initAddressMap);
 if(window.L) initAddressMap();
