@@ -1,414 +1,156 @@
-
 <!doctype html>
 <html lang="en">
 <head>
-<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-P9RT6CZK"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-</script>
-
-<meta name="google-site-verification" content="dK1wda8Ub9uGY82EKOtNOnT7jC7OudJYyocuFKnHYtM" />
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#176b43">
-  <title>Fresh Milk Home Delivery in Tenali | Fresh 500ml Milk Home Delivery</title>
-<meta name="description" content="Order toned milk, full cream milk and Gold Plus 500ml packets for home delivery in Tenali every morning from 5:30 AM to 7:30 AM.">
-<meta name="keywords" content="Tenali Fresh Milk Delivery Tenali, milk home delivery Tenali, toned milk 500ml Tenali, full cream milk Tenali, Gold Plus">
-<link rel="canonical" href="https://milkdelivery.in/">
-<meta property="og:type" content="website"><meta property="og:title" content="Fresh Milk Home Delivery in Tenali"><meta property="og:description" content="Fresh milk packets delivered to your home in Tenali."><meta property="og:url" content="https://milkdelivery.in/">
-<meta name="robots" content="index,follow,max-image-preview:large">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"LocalBusiness","name":"Tenali Fresh Milk Delivery","url":"https://milkdelivery.in/","description":"Morning home delivery of milk packets in Tenali, Andhra Pradesh, from 5:30 AM to 7:30 AM.","areaServed":{"@type":"City","name":"Tenali"},"telephone":"+919110310684","priceRange":"₹28-₹39","makesOffer":[{"@type":"Offer","name":"Sangam Toned Milk 500 ml","price":"28","priceCurrency":"INR"},{"@type":"Offer","name":"Sangam Full Cream Milk 500 ml","price":"35","priceCurrency":"INR"},{"@type":"Offer","name":"Sangam Gold Plus 500 ml","price":"39","priceCurrency":"INR"}]}</script>
+  <meta name="theme-color" content="#11111b">
+  <meta name="description" content="Meet without seeing. Connect through stories. Discover anonymous people, request a journey and publish the moments that matter.">
+  <meta property="og:title" content="UNKNOWN — Meet through journeys">
+  <meta property="og:description" content="You don't know the face. You discover the story.">
+  <title>UNKNOWN — Meet through journeys</title>
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="app.js" defer></script>
 </head>
 <body>
-<header class="site-header">
-  <a class="brand" href="#">
-    <span class="brand-mark">🥛</span>
-    <span><b>Tenali Fresh Milk Delivery</b><small>Fresh milk. Every morning.</small></span>
-  </a>
-  <button class="menu-button" id="menuButton" aria-label="Open menu">☰</button>
-  <nav id="nav">
-    <a href="#shop">Shop</a>
-    <a href="#how">How it works</a>
-    <a href="#wallet">Wallet</a>
-    <a href="#login">Login</a>
-    <a href="#account">My account</a>
-    <a href="#addressBook">Addresses</a>
-    <a href="#myOrders">My orders</a>
-    <a href="#subscriptions">Subscription</a>
-    <a href="delivery.html">Delivery Partner</a>
-  </nav>
-</header>
+  <header class="topbar">
+    <a class="brand" href="#home" aria-label="UNKNOWN home">
+      <span class="brand-symbol">?</span>
+      <span class="brand-name">UNKNOWN<small>MEET THROUGH JOURNEYS</small></span>
+    </a>
+    <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation">☰</button>
+    <nav id="mainNav">
+      <a href="#discover">Discover</a>
+      <a href="#how">How it works</a>
+      <a href="#journal">Journey Journal</a>
+      <a class="nav-cta" href="#discover">Find a person <span>↗</span></a>
+    </nav>
+  </header>
 
-<main>
-
-  <section class="hero">
-    <div>
-      <span class="eyebrow">MORNING MILK DELIVERY · TENALI</span>
-      <h1>Your daily milk,<br><em>delivered fresh.</em></h1>
-      <p>Order 500 ml milk packets for convenient morning delivery within our service area.</p>
-      <p class="delivery-time-note"><strong>Daily delivery: 5:30 AM – 7:30 AM</strong></p>
-      <a class="primary-link" href="#shop">Choose your milk <span>→</span></a>
-      <p class="small-note">Delivery is available within 5 km of our selected centre.</p>
-    </div>
-    <div class="hero-art" aria-label="Milk bottle illustration">
-      <div class="sun"></div>
-      <div class="milk-carton">
-        <div class="carton-cap"></div>
-        <div class="carton-label">FRESH<br><strong>MILK</strong><small>FRESH EVERY DAY</small></div>
-      </div>
-      <span class="floating-leaf">✦</span>
-    </div>
-  </section>
-
-  <section class="section" id="shop">
-    <div class="section-heading">
-      <div>
-        <span class="eyebrow">OUR PRODUCTS</span>
-        <h2>Choose your milk</h2>
-      </div>
-      <span class="pill">500 ml only</span>
-    </div>
-
-    <div class="product-grid">
-
-      <article class="product-card">
-        <div class="packet-photo">
-          <img src="https://cdn.grofers.com/cdn-cgi/image/f%3Dauto%2Cfit%3Dscale-down%2Cq%3D70%2Cmetadata%3Dnone%2Cw%3D1080/da/cms-assets/cms/product/5d904fbb-f1f2-4691-836a-4f20e9e43c50.png" alt="Sangam Toned Milk 500 ml">
+  <main id="home">
+    <section class="hero">
+      <div class="hero-copy">
+        <span class="eyebrow"><span class="pulse"></span> A DIFFERENT WAY TO MEET</span>
+        <h1>Don't meet<br>the face.<br><em>Meet the story.</em></h1>
+        <p class="hero-intro">A stranger is more than a photograph. Discover people through one line about their life, choose an avatar, and request a journey together.</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="#discover">Discover people <span>↗</span></a>
+          <a class="text-link" href="#how">How it works <span>↓</span></a>
         </div>
-        <div class="product-info">
-          <span class="product-tag blue-tag">BLUE PACKET</span>
-          <h3>Sangam Toned Milk</h3>
-          <p>500 ml packet</p>
-          <div class="buy-row">
-            <strong>₹28</strong>
-            <div class="stepper">
-              <button data-minus="toned">−</button>
-              <output id="qty-toned">0</output>
-              <button data-plus="toned">+</button>
-            </div>
-          </div>
-        </div>
-      </article>
-
-      <article class="product-card">
-        <div class="packet-photo">
-          <img src="https://cdn.grofers.com/cdn-cgi/image/f%3Dauto%2Cfit%3Dscale-down%2Cq%3D70%2Cmetadata%3Dnone%2Cw%3D1080/da/cms-assets/cms/product/d6b08974-1f5c-4cb3-b903-96f21c0b76b4.png?bg_token=color.background.quaternary" alt="Sangam Full Cream Milk 500 ml">
-        </div>
-        <div class="product-info">
-          <span class="product-tag red-tag">RED PACKET</span>
-          <h3>Sangam Full Cream Milk</h3>
-          <p>500 ml packet</p>
-          <div class="buy-row">
-            <strong>₹35</strong>
-            <div class="stepper">
-              <button data-minus="fullcream">−</button>
-              <output id="qty-fullcream">0</output>
-              <button data-plus="fullcream">+</button>
-            </div>
-          </div>
-        </div>
-      </article>
-
-      <article class="product-card">
-        <div class="packet-photo">
-          <img src="https://instamart-media-assets.swiggy.com/swiggy/image/upload/fl_lossy%2Cf_auto%2Cq_auto%2Cw_1200%2Ch_630/NI_CATALOG/IMAGES/ciw/2025/12/17/fd16a29d-ee8b-4271-935d-d9573595d74c_9FO13CMFOX_MN_16122025.png" alt="Sangam Gold Plus 500 ml">
-        </div>
-        <div class="product-info">
-          <span class="product-tag gold-tag">GOLD PACKET</span>
-          <h3>Sangam Gold Plus</h3>
-          <p>500 ml packet</p>
-          <div class="buy-row">
-            <strong>₹39</strong>
-            <div class="stepper">
-              <button data-minus="gold">−</button>
-              <output id="qty-gold">0</output>
-              <button data-plus="gold">+</button>
-            </div>
-          </div>
-        </div>
-      </article>
-
-    </div>
-  </section>
-
-  <section class="section two-column" id="wallet">
-    <div class="wallet-card">
-      <span class="eyebrow light">PREPAID CUSTOMER WALLET</span>
-      <h2>Recharge your wallet</h2>
-      <p><b>New customer?</b> First log in and save your delivery address in My account. Then return here to add money.</p>
-      <p>1. Pay using your UPI app. 2. Enter the amount and UPI reference below. 3. Wait for admin verification. Your wallet is credited after approval.</p>
-      <div class="upi-box">
-        <small>UPI ID</small>
-        <b>8985937626@ybl</b>
-        <button id="copyUpi" class="copy-button">Copy UPI ID</button>
+        <div class="hero-proof"><span class="proof-avatars"><i>🌙</i><i>🪴</i><i>🪐</i></span><span>Real conversations. Anonymous profiles.</span></div>
       </div>
-      <p class="fine-print">Never share your UPI PIN or OTP.</p>
-      <div class="upi-box" id="walletActions" hidden>
-        <small>YOUR WALLET BALANCE</small>
-        <b id="walletBalance">Login to view balance</b>
-        <label for="rechargeAmount">Recharge amount (₹)</label>
-        <input id="rechargeAmount" type="number" min="1" max="10000" step="1" placeholder="Example: 500">
-        <label for="upiReference">UPI transaction reference / UTR</label>
-        <input id="upiReference" type="text" inputmode="numeric" autocomplete="off" maxlength="12" minlength="12" pattern="[0-9]{12}" placeholder="Enter 12-digit UTR / RRN">
-        <button id="submitRecharge" class="copy-button" type="button">Submit recharge request</button>
-        <small id="rechargeStatus">Pay to 8985937626@ybl first, then submit your reference. Admin verifies before crediting.</small>
+      <div class="hero-art" aria-label="Illustrated anonymous avatars">
+        <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+        <div class="avatar-orb orb-one">🌙</div>
+        <div class="avatar-orb orb-two">🪴</div>
+        <div class="avatar-orb orb-three">🪐</div>
+        <div class="orbit-note note-top">A story is waiting</div>
+        <div class="orbit-note note-bottom">No photos. Just people.</div>
+        <div class="hero-star star-one">✳</div><div class="hero-star star-two">✦</div>
       </div>
-    </div>
+    </section>
 
-    <div class="info-card" id="how">
-      <span class="eyebrow">HOW IT WORKS</span>
-      <h2>Simple morning routine</h2>
-      <ol class="steps">
-        <li><b>Choose your packets</b><span>Select any combination of the three 500 ml varieties.</span></li>
-        <li><b>Keep your wallet topped up</b><span>Admin verifies manual UPI recharges.</span></li>
-        <li><b>We deliver in the morning</b><span>Delivery window: 5:30 AM to 7:30 AM. Place your order before 10:00 PM for the next morning. Delivery is subject to service-area checks.</span></li>
-      </ol>
-    </div>
-  </section>
+    <section class="manifesto">
+      <p>THE IDEA</p>
+      <h2>What if the first thing you knew about someone<br class="desktop-only"> wasn't how they looked?</h2>
+      <span>One line. One avatar. One journey that might stay with you.</span>
+    </section>
 
-  <!-- CUSTOMER LOGIN -->
-  <section class="section order-panel" id="login">
-    <div class="section-heading">
-      <div>
-        <span class="eyebrow">CUSTOMER ACCOUNT</span>
-        <h2>Login to your account</h2>
+    <section class="section discover-section" id="discover">
+      <div class="section-heading">
+        <div><span class="eyebrow">01 / DISCOVER</span><h2>People, not profiles.</h2><p>Choose a story that makes you curious.</p></div>
+        <span class="section-aside">SAMPLE PROFILES · DEMO</span>
       </div>
-    </div>
-
-    <div id="loggedOut">
-      <div class="form-grid"><button class="outline-button" id="signupMode" type="button">First-time signup</button><button class="outline-button" id="loginMode" type="button">Returning customer login</button></div>
-      <p class="notice" id="authModeNote">Choose signup if this is your first time ordering.</p>
-      <div class="form-grid">
-        <label class="wide">Email address
-          <input type="email" id="loginEmail" placeholder="Enter your email" autocomplete="email">
-        </label>
-
-        <label class="wide check-line"><input type="checkbox" id="customerTermsAgree"> I have read and agree to the <a href="terms.html" target="_blank" rel="noopener">Terms &amp; Conditions</a> and <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</label>
-
-        <button class="primary-button" id="sendOtp" type="button">Send login OTP</button>
-
-        <label class="wide">Six-digit OTP
-          <input type="text" id="loginOtp" placeholder="Enter six-digit OTP"
-            inputmode="numeric" maxlength="6" autocomplete="one-time-code">
-        </label>
-
-        <button class="primary-button" id="verifyOtp" type="button">Verify OTP and Login</button>
+      <div class="filter-row" role="group" aria-label="Filter people">
+        <button class="filter-chip active" data-filter="all">Everyone</button>
+        <button class="filter-chip" data-filter="conversation">Conversation</button>
+        <button class="filter-chip" data-filter="coffee">Coffee & walks</button>
+        <button class="filter-chip" data-filter="ideas">Ideas & learning</button>
       </div>
-    </div>
+      <div class="people-grid" id="peopleGrid" aria-live="polite"></div>
+    </section>
 
-    <div id="loggedIn" hidden>
-      <p>You are logged in as <strong id="loggedInEmail"></strong></p>
-      <button class="outline-button" id="logoutButton" type="button">Logout</button>
-    </div>
-
-    <p class="notice" id="loginStatus">Enter your email to receive a login code.</p>
-  </section>
-
-  <!-- CUSTOMER PROFILE -->
-  <section class="section order-panel" id="account">
-    <div class="section-heading">
-      <div>
-        <span class="eyebrow">YOUR DELIVERY</span>
-        <h2>Customer details</h2>
+    <section class="how-section" id="how">
+      <div class="section-heading">
+        <div><span class="eyebrow">02 / THE JOURNEY</span><h2>Simple by design.</h2><p>From a first hello to a story worth sharing.</p></div>
       </div>
-    </div>
-
-    <div class="form-grid">
-
-      <label>Full name
-        <input id="customerName" placeholder="Your full name" autocomplete="name">
-      </label>
-
-      <label>Mobile number
-        <input id="mobile" type="tel" inputmode="numeric"
-          placeholder="10-digit mobile number" maxlength="10" autocomplete="tel">
-      </label>
-
-      <label>House / Door number
-        <input id="houseNumber" placeholder="House or door number">
-      </label>
-
-      <label>Street
-        <input id="street" placeholder="Street name">
-      </label>
-
-      <label>Area
-        <input id="area" placeholder="Area or locality">
-      </label>
-
-      <label>Landmark (optional)
-        <input id="landmark" placeholder="Nearby landmark">
-      </label>
-
-      <label class="wide">GPS delivery location
-        <button class="outline-button" id="gpsButton" type="button">
-          ◎ Use my current location
-        </button>
-        <small id="gpsStatus">Capture your delivery location.</small>
-      </label>
-
-      <label class="wide check-line">
-        <input type="checkbox" id="doorstep">
-        Leave the milk at my doorstep
-      </label>
-
-      <label class="wide">Delivery instructions
-        <textarea id="instructions" rows="2"
-          placeholder="Example: Leave near the main door."></textarea>
-      </label>
-
-      <label>Order type
-        <select id="orderType">
-          <option value="once">One-time order</option>
-        </select>
-      </label>
-
-    </div>
-
-    <button class="primary-button" id="saveProfile" type="button">
-      Save my details
-    </button>
-
-    <p class="notice" id="profileStatus">
-      Login first, then save your delivery details.
-    </p>
-
-    <div class="cart-summary">
-      <div>
-        <b>Selected packets: <span id="totalQty">0</span></b>
-        <div class="cart-value-line">Cart total: <strong id="cartTotal">₹0.00</strong></div>
-        <small id="cartWalletCheck">Login to compare your wallet balance with this order.</small>
-        <small id="cartBalanceLine">Wallet balance: Login to view</small>
-        <small id="dailyLimitInfo">Daily limit: maximum 15 packets total per customer, with 5 packets per milk variety.</small>
+      <div class="steps-grid">
+        <article class="step-card"><span class="step-number">01</span><div class="step-icon">✳</div><h3>Discover a story</h3><p>Browse anonymous avatars and one-line descriptions. No profile photos or public real names.</p></article>
+        <article class="step-card"><span class="step-number">02</span><div class="step-icon">↗</div><h3>Request a journey</h3><p>Choose a duration and a public activity. The other person can accept or decline.</p></article>
+        <article class="step-card"><span class="step-number">03</span><div class="step-icon">✎</div><h3>Publish a memory</h3><p>After both confirm completion, write your own journal entry and choose whether to publish it.</p></article>
       </div>
-      <button class="primary-button" id="reviewOrder" type="button">Review order</button>
-    </div>
+    </section>
 
-    <p class="notice" id="orderNotice">
-      Login, GPS and sufficient wallet balance are required. Order placement is available after login, address verification and sufficient approved wallet balance. Orders placed before 10:00 PM are intended for next-morning delivery.
-    </p>
-  </section>
+    <section class="journal-section" id="journal">
+      <div class="section-heading journal-heading">
+        <div><span class="eyebrow">03 / JOURNEY JOURNAL</span><h2>Lives, in little chapters.</h2><p>Public stories from completed journeys. Every entry is written and published by its author.</p></div>
+        <span class="journal-mark">THE JOURNAL ↘</span>
+      </div>
+      <div class="journal-layout">
+        <div class="journal-feed" id="journalFeed" aria-live="polite"></div>
+        <aside class="publish-card">
+          <span class="eyebrow">YOUR NEXT CHAPTER</span>
+          <h3>Turn a journey into a story.</h3>
+          <p>Write about what the experience meant to you. Never include another person's real name, contact details or identifying information.</p>
+          <label for="journalText">Your one-paragraph reflection</label>
+          <textarea id="journalText" rows="5" maxlength="500" placeholder="Today reminded me that..."></textarea>
+          <div class="field-meta"><span>Up to 500 characters</span><span id="characterCount">0 / 500</span></div>
+          <label class="select-label" for="journalAvatar">Publish as</label>
+          <select id="journalAvatar"><option value="🌙">🌙 Moon Wanderer</option><option value="🪴">🪴 Quiet Gardener</option><option value="🪐">🪐 Orbit Seeker</option><option value="🦊">🦊 Curious Fox</option></select>
+          <button class="button button-primary full-button" id="publishJournal">Publish journal entry ↗</button>
+          <small class="privacy-note">Publishing is optional. This demo stores entries only in this browser.</small>
+          <p class="form-status" id="journalStatus" role="status"></p>
+        </aside>
+      </div>
+    </section>
 
+    <section class="priority-section">
+      <div class="priority-copy"><span class="eyebrow">THE JOURNEY COUNTS</span><h2>Priority is earned,<br><em>not purchased.</em></h2><p>Completed journeys build a reliability record. Priority should reward showing up, respecting boundaries and completing journeys—not popularity.</p></div>
+      <div class="priority-ladder">
+        <div><span class="rank-icon">✦</span><span><b>Newcomer</b><small>Starting your story</small></span><strong>0–4</strong></div>
+        <div><span class="rank-icon">✧</span><span><b>Regular</b><small>Building consistency</small></span><strong>5–14</strong></div>
+        <div><span class="rank-icon">◈</span><span><b>Trusted</b><small>Reliable journeys</small></span><strong>15–29</strong></div>
+        <div><span class="rank-icon">✺</span><span><b>Preferred</b><small>Consistent and considerate</small></span><strong>30–49</strong></div>
+        <div><span class="rank-icon">✷</span><span><b>Elite</b><small>A long record of trust</small></span><strong>50+</strong></div>
+      </div>
+      <small class="priority-disclaimer">Illustrative levels only. In the live service, only mutually confirmed journeys count; safety and reliability checks apply.</small>
+    </section>
 
-<section class="section order-panel" id="addressBook">
- <div class="section-heading"><div><span class="eyebrow">ADDRESS BOOK</span><h2>Saved delivery locations</h2></div></div>
- <label class="wide">Choose saved address <select id="savedAddress"><option value="">Select an address</option></select></label>
- <div class="form-grid" style="margin-top:16px">
-  <label>Address label<input id="addressLabel" placeholder="Home / Office / Parents"></label>
-  <label>Recipient name<input id="addressRecipientName" placeholder="Name at this address"></label>
-  <label>Recipient mobile<input id="addressRecipientPhone" inputmode="numeric" maxlength="10" placeholder="10-digit mobile"></label>
-  <label>House / Door number<input id="addressHouse" placeholder="House number"></label>
-  <label>Street<input id="addressStreet" placeholder="Street"></label>
-  <label>Area<input id="addressArea" placeholder="Area"></label>
-  <label>Landmark<input id="addressLandmark" placeholder="Optional landmark"></label>
-  <div class="wide"><button class="outline-button" id="addressGps" type="button">Use current location for this address</button><small id="addressGpsStatus">GPS location required.</small></div>
-  <div class="wide"><div id="addressMap" style="height:260px;border-radius:12px;border:1px solid #dce6de"></div><small>Or click the map to pin the delivery location.</small></div>
- </div>
- <button class="primary-button" id="saveAddress" type="button" style="margin-top:16px">Save address</button>
- <p class="notice" id="addressStatus">Login to manage saved addresses.</p>
-</section>
-<section class="section order-panel" id="recipientPanel">
- <div class="section-heading"><div><span class="eyebrow">CHECKOUT</span><h2>Who is receiving this order?</h2></div></div>
- <label>Delivery for<select id="orderFor"><option value="self">For myself</option><option value="someone_else">For someone else</option></select></label>
- <div class="form-grid" id="otherRecipient" hidden style="margin-top:14px">
-  <label>Recipient name<input id="checkoutRecipientName" placeholder="Recipient full name"></label>
-  <label>Recipient mobile<input id="checkoutRecipientPhone" maxlength="10" inputmode="numeric" placeholder="10-digit mobile"></label>
- </div>
-</section>
-<section class="section order-panel" id="myOrders"><span class="eyebrow">ORDER HISTORY</span><h2>My orders</h2><div id="ordersList">Login to see your orders.</div></section>
+    <section class="safety-section">
+      <div><span class="eyebrow">PEOPLE FIRST</span><h2>Anonymous doesn't mean unsafe.</h2><p>Privacy is central, but real-world meetings need thoughtful safeguards.</p></div>
+      <div class="safety-points">
+        <p><span>01</span> No public real names, face photos, phone numbers or exact live locations.</p>
+        <p><span>02</span> Adults-only service with private age and identity checks before real bookings.</p>
+        <p><span>03</span> Meet in public places. Report, block and get help when something feels wrong.</p>
+        <p><span>04</span> Journal posts are optional and must not expose another person's identity.</p>
+      </div>
+    </section>
 
-  
-<section class="section order-panel" id="subscriptions">
- <span class="eyebrow">DAILY MORNING DELIVERY</span><h2>Milk subscription</h2>
- <p>Choose your daily packets once. Your wallet is charged automatically before each delivery.</p>
- <p class="notice">Daily limit: 15 packets total across one-time orders and active subscriptions, with no more than 5 of each variety.</p>
- <div class="form-grid">
-  <label>Sangam Toned Milk · ₹28<input id="subToned" type="number" min="0" max="5" value="0"></label>
-  <label>Sangam Full Cream Milk · ₹35<input id="subFullcream" type="number" min="0" max="5" value="0"></label>
-  <label>Sangam Gold Plus · ₹39<input id="subGold" type="number" min="0" max="5" value="0"></label>
-  <label>Delivery address<select id="subAddress"><option value="">Choose saved address</option></select></label>
-  <label class="wide">Instructions<textarea id="subInstructions" rows="2" placeholder="Optional delivery instructions"></textarea></label>
- </div>
- <button class="primary-button" id="createSubscription" type="button">Start daily subscription</button>
- <div id="subscriptionList" style="margin-top:18px">Login to manage subscriptions.</div>
- <p class="notice" id="subscriptionStatus">Daily wallet deduction; insufficient balance skips that day's delivery.</p>
-</section>
-<section class="section order-panel" id="notifications"><span class="eyebrow">UPDATES</span><h2>Notifications</h2><div id="notificationList">Login to view notifications.</div></section>
+    <section class="closing-cta">
+      <span class="eyebrow">A WORLD OF UNWRITTEN STORIES</span>
+      <h2>Someone out there has<br>a story you'll understand.</h2>
+      <a class="button button-light" href="#discover">Find your first journey ↗</a>
+    </section>
+  </main>
 
-<section class="section policy-strip">
-    <div>
-      <b>Morning delivery: 5:30 AM – 7:30 AM</b>
-      <span>Place next-morning orders before the 10:00 PM cutoff. Delivery is within this morning time window and subject to service-area checks.</span>
-    </div>
-    <div>
-      <b>Order progress</b>
-      <span>Order Taken → Processed → Delivered</span>
-    </div>
-    <div>
-      <b>Delivery support</b>
-      <span>Call or WhatsApp us if your address is difficult to find.</span>
-    </div>
-  </section>
+  <footer><a class="footer-brand" href="#home">UNKNOWN<span>®</span></a><span>Meet without seeing. Connect through journeys.</span><small>Concept prototype · No real bookings or payments are processed.</small></footer>
 
-  <section class="support-section" id="support">
-    <div>
-      <span class="eyebrow">WE ARE HERE TO HELP</span>
-      <h2>Need help with your delivery?</h2>
-      <p>Contact Tenali Fresh Milk Delivery by WhatsApp or phone for order and address support.</p>
-    </div>
-    <div class="support-actions">
-      <a class="support-button whatsapp-button" href="https://wa.me/919110310684" target="_blank" rel="noopener" aria-label="Chat with Tenali Fresh Milk Delivery on WhatsApp">WhatsApp us</a>
-      <a class="support-button call-button" href="tel:+919110310684" aria-label="Call Tenali Fresh Milk Delivery">Call 9110310684</a>
-    </div>
-  </section>
-</main>
+  <dialog class="booking-dialog" id="bookingDialog" aria-labelledby="bookingTitle">
+    <form method="dialog" class="dialog-close-row"><button class="dialog-close" aria-label="Close booking window">×</button></form>
+    <div class="dialog-avatar" id="bookingAvatar">🌙</div>
+    <span class="eyebrow">JOURNEY REQUEST</span>
+    <h2 id="bookingTitle">Request a journey</h2>
+    <p class="dialog-description" id="bookingDescription"></p>
+    <label for="journeyDuration">How long?</label>
+    <select id="journeyDuration"><option value="30 minutes">30 minutes</option><option value="60 minutes">60 minutes</option><option value="90 minutes">90 minutes</option><option value="2 hours">2 hours</option></select>
+    <label for="journeyActivity">What would you like to do?</label>
+    <select id="journeyActivity"><option>Coffee and conversation</option><option>A walk in a public place</option><option>Talk about life and ideas</option><option>Explore a public event</option><option>Study or learn together</option></select>
+    <label for="journeyMessage">A short hello (optional)</label>
+    <textarea id="journeyMessage" rows="3" maxlength="180" placeholder="What made you choose this story?"></textarea>
+    <button class="button button-primary full-button" id="sendBooking">Send request (demo)</button>
+    <p class="privacy-note">Demo only: this request is not sent to another person. A live service must confirm age, consent and a safe public meeting plan first.</p>
+    <p class="form-status" id="bookingStatus" role="status"></p>
+  </dialog>
 
-<footer>
-  <b>Tenali Fresh Milk Delivery</b>
-  <span><a href="terms.html">Terms &amp; Conditions</a> · <a href="privacy.html">Privacy Policy</a></span>
-  <span>Fresh milk for your morning routine.</span>
-  <span>Support: <a href="https://wa.me/919110310684" target="_blank" rel="noopener">WhatsApp</a> · <a href="tel:+919110310684">Call 9110310684</a></span>
-  <small>Product photos are illustrative. Confirm packet design before launch.</small>
-</footer>
-
-
-<script>
-(function () {
-  const status = document.getElementById("loginStatus");
-  function loadScript(src) {
-    return new Promise((resolve, reject) => {
-      const script = document.createElement("script");
-      script.src = src;
-      script.onload = resolve;
-      script.onerror = () => reject(new Error("Could not load " + src));
-      document.head.appendChild(script);
-    });
-  }
-  async function startApp() {
-    try {
-      try {
-        await loadScript("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2");
-      } catch (firstError) {
-        await loadScript("https://unpkg.com/@supabase/supabase-js@2");
-      }
-      if (!window.supabase || !window.supabase.createClient) {
-        throw new Error("Supabase library did not initialise.");
-      }
-      await loadScript("app.js?v=20261215-dailycap4");
-      window.dispatchEvent(new Event("tenali-fresh-milk-app-ready"));
-    } catch (error) {
-      if (status) status.textContent =
-        "Login could not start because a required script failed to load. Check your internet connection and refresh. " + error.message;
-      console.error("Tenali Fresh app startup error:", error);
-    }
-  }
-  startApp();
-})();
-</script>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </body>
 </html>
